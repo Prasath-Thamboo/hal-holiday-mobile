@@ -1,0 +1,103 @@
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import type { NearbyPlace, Place } from '@/lib/types';
+
+const TYPE_LABELS: Record<string, string> = {
+  restaurant: 'Restaurant',
+  mosque: 'Mosquée',
+  activity: 'Activité',
+};
+
+const HALAL_LABELS: Record<number, string> = {
+  1: 'Déclaratif',
+  2: 'Validé mosquée',
+  3: 'Certifié',
+  4: '100% Halal',
+};
+
+function formatDistance(meters: number): string {
+  return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+}
+
+function Pill({ label }: { label: string }) {
+  const theme = useTheme();
+  return (
+    <ThemedView type="backgroundElement" style={styles.pill}>
+      <ThemedText type="small" themeColor="textSecondary" style={{ color: theme.textSecondary }}>
+        {label}
+      </ThemedText>
+    </ThemedView>
+  );
+}
+
+export function PlaceCard({ place }: { place: Place | NearbyPlace }) {
+  const theme = useTheme();
+  const distanceM = 'distance_m' in place ? parseFloat(place.distance_m) : null;
+  const halalLabel = place.halal_level ? HALAL_LABELS[place.halal_level] : null;
+
+  return (
+    <Link href={{ pathname: '/place/[slug]', params: { slug: place.slug } }} asChild>
+      <Pressable style={({ pressed }) => pressed && styles.pressed}>
+        <ThemedView type="backgroundElement" style={styles.card}>
+          <ThemedView style={styles.header}>
+            <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
+              {place.name}
+            </ThemedText>
+            {distanceM !== null && (
+              <ThemedText type="small" themeColor="textSecondary">
+                {formatDistance(distanceM)}
+              </ThemedText>
+            )}
+          </ThemedView>
+
+          <ThemedView style={styles.pillRow}>
+            <Pill label={TYPE_LABELS[place.type] ?? place.type} />
+            {halalLabel && <Pill label={halalLabel} />}
+            {place.prayer_room && <Pill label="Salle de prière" />}
+          </ThemedView>
+
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ color: theme.textSecondary }}>
+            {place.address}
+          </ThemedText>
+        </ThemedView>
+      </Pressable>
+    </Link>
+  );
+}
+
+const styles = StyleSheet.create({
+  pressed: {
+    opacity: 0.7,
+  },
+  card: {
+    borderRadius: Spacing.three,
+    padding: Spacing.three,
+    gap: Spacing.one,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    backgroundColor: 'transparent',
+  },
+  name: {
+    flex: 1,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.one,
+    backgroundColor: 'transparent',
+  },
+  pill: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 2,
+    borderRadius: Spacing.four,
+  },
+});
