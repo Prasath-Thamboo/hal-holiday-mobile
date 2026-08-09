@@ -54,6 +54,38 @@ export interface NearbyQuery {
   types?: PlaceType[];
   minHalal?: number;
   noAlcohol?: boolean;
+  search?: string;
+}
+
+export interface CreatePlaceInput {
+  type: PlaceType;
+  name: string;
+  slug: string;
+  description?: string;
+  address: string;
+  arrondissement: number;
+  city?: string;
+  latitude: number;
+  longitude: number;
+  halal_level?: number;
+  serves_alcohol?: boolean;
+  prayer_room?: boolean;
+  published?: boolean;
+}
+
+export interface PlaceStats {
+  total: number;
+  published: number;
+  drafts: number;
+  byType: { restaurant: number; mosque: number; activity: number };
+}
+
+export interface AdminUserAccount {
+  id: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  created_at: string;
 }
 
 export class ApiError extends Error {

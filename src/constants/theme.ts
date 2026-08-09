@@ -9,26 +9,34 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    primary: '#0F8A5F',
-    onPrimary: '#ffffff',
-    border: '#E0E1E6',
-    destructive: '#D6483C',
+    text: '#2B1F14',
+    background: '#FBF6EE',
+    backgroundElement: '#F1E6D3',
+    backgroundSelected: '#EADFC8',
+    textSecondary: '#7A6650',
+    primary: '#0E6E52',
+    onPrimary: '#FDFBF6',
+    border: '#E7D6B8',
+    destructive: '#B3261E',
+    terracotta: '#C1552E',
+    onTerracotta: '#FDFBF6',
+    gold: '#C9972E',
+    onGold: '#2B1F14',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    primary: '#1FB57D',
-    onPrimary: '#00150C',
-    border: '#2E3135',
-    destructive: '#FF6B5E',
+    text: '#F6EEE1',
+    background: '#1B140D',
+    backgroundElement: '#2A2015',
+    backgroundSelected: '#38291A',
+    textSecondary: '#C3A98A',
+    primary: '#29A67D',
+    onPrimary: '#05170F',
+    border: '#38291A',
+    destructive: '#FF7A63',
+    terracotta: '#E2864F',
+    onTerracotta: '#1B0F06',
+    gold: '#E0B65A',
+    onGold: '#1B140D',
   },
 } as const;
 
@@ -70,4 +78,7 @@ export const Spacing = {
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+// On web, NativeTabs renders as a floating top bar positioned absolutely over the
+// content instead of taking up layout space, so screens must reserve room for it manually.
+export const WebTopBarInset = Platform.select({ web: 76, default: 0 });
 export const MaxContentWidth = 800;

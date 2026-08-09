@@ -5,19 +5,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
-import { Spacing } from '@/constants/theme';
+import { Spacing, WebTopBarInset } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth-context';
 
 export default function ProfileScreen() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const theme = useTheme();
 
   if (isLoading) return null;
 
   if (!user) {
     return (
-      <ThemedView style={[styles.container, styles.centered, { paddingTop: insets.top }]}>
+      <ThemedView style={[styles.container, styles.centered, { paddingTop: insets.top + WebTopBarInset }]}>
         <ThemedText type="subtitle">Profil</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.hint}>
           Connectez-vous pour accéder à votre compte.
@@ -33,7 +35,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ThemedView style={[styles.container, { paddingTop: insets.top + Spacing.five }]}>
+    <ThemedView style={[styles.container, { paddingTop: insets.top + WebTopBarInset + Spacing.five }]}>
       <ThemedText type="subtitle">Profil</ThemedText>
 
       <ThemedView type="backgroundElement" style={styles.card}>
@@ -42,10 +44,22 @@ export default function ProfileScreen() {
         <ThemedText type="smallBold" style={styles.roleLabel}>
           Rôle
         </ThemedText>
-        <ThemedText themeColor="textSecondary">
-          {user.role === 'admin' ? 'Administrateur' : 'Utilisateur'}
-        </ThemedText>
+        <ThemedView
+          style={[
+            styles.roleBadge,
+            { backgroundColor: user.role === 'admin' ? `${theme.terracotta}26` : theme.background },
+          ]}>
+          <ThemedText
+            type="small"
+            style={{ color: user.role === 'admin' ? theme.terracotta : theme.textSecondary }}>
+            {user.role === 'admin' ? 'Administrateur' : 'Utilisateur'}
+          </ThemedText>
+        </ThemedView>
       </ThemedView>
+
+      {user.role === 'admin' ? (
+        <Button onPress={() => router.push('/admin')}>Administration</Button>
+      ) : null}
 
       <Button variant="outline" onPress={() => void logout()}>
         Se déconnecter
@@ -79,5 +93,12 @@ const styles = StyleSheet.create({
   },
   roleLabel: {
     marginTop: Spacing.two,
+  },
+  roleBadge: {
+    alignSelf: 'flex-start',
+    marginTop: 2,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 2,
+    borderRadius: Spacing.four,
   },
 });

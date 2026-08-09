@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { NearbyPlace, Place } from '@/lib/types';
 
@@ -11,6 +11,12 @@ const TYPE_LABELS: Record<string, string> = {
   restaurant: 'Restaurant',
   mosque: 'Mosquée',
   activity: 'Activité',
+};
+
+const TYPE_STYLE: Record<string, { emoji: string; color: ThemeColor }> = {
+  restaurant: { emoji: '🍽️', color: 'terracotta' },
+  mosque: { emoji: '🕌', color: 'primary' },
+  activity: { emoji: '✨', color: 'gold' },
 };
 
 const HALAL_LABELS: Record<number, string> = {
@@ -39,31 +45,43 @@ export function PlaceCard({ place }: { place: Place | NearbyPlace }) {
   const theme = useTheme();
   const distanceM = 'distance_m' in place ? parseFloat(place.distance_m) : null;
   const halalLabel = place.halal_level ? HALAL_LABELS[place.halal_level] : null;
+  const typeStyle = TYPE_STYLE[place.type];
 
   return (
     <Link href={{ pathname: '/place/[slug]', params: { slug: place.slug } }} asChild>
       <Pressable style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedView style={styles.header}>
-            <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
-              {place.name}
+          {typeStyle && <ThemedView style={[styles.accentBar, { backgroundColor: theme[typeStyle.color] }]} />}
+          <ThemedView style={styles.body}>
+            <ThemedView style={styles.header}>
+              {typeStyle && (
+                <ThemedView style={[styles.avatar, { backgroundColor: `${theme[typeStyle.color]}26` }]}>
+                  <ThemedText style={styles.avatarEmoji}>{typeStyle.emoji}</ThemedText>
+                </ThemedView>
+              )}
+              <ThemedView style={styles.headerText}>
+                <ThemedView style={styles.nameRow}>
+                  <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
+                    {place.name}
+                  </ThemedText>
+                  {distanceM !== null && (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {formatDistance(distanceM)}
+                    </ThemedText>
+                  )}
+                </ThemedView>
+                <ThemedView style={styles.pillRow}>
+                  <Pill label={TYPE_LABELS[place.type] ?? place.type} />
+                  {halalLabel && <Pill label={halalLabel} />}
+                  {place.prayer_room && <Pill label="Salle de prière" />}
+                </ThemedView>
+              </ThemedView>
+            </ThemedView>
+
+            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ color: theme.textSecondary }}>
+              {place.address}
             </ThemedText>
-            {distanceM !== null && (
-              <ThemedText type="small" themeColor="textSecondary">
-                {formatDistance(distanceM)}
-              </ThemedText>
-            )}
           </ThemedView>
-
-          <ThemedView style={styles.pillRow}>
-            <Pill label={TYPE_LABELS[place.type] ?? place.type} />
-            {halalLabel && <Pill label={halalLabel} />}
-            {place.prayer_room && <Pill label="Salle de prière" />}
-          </ThemedView>
-
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} style={{ color: theme.textSecondary }}>
-            {place.address}
-          </ThemedText>
         </ThemedView>
       </Pressable>
     </Link>
@@ -75,11 +93,42 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   card: {
+    flexDirection: 'row',
     borderRadius: Spacing.three,
+    overflow: 'hidden',
+  },
+  accentBar: {
+    width: 4,
+  },
+  body: {
+    flex: 1,
     padding: Spacing.three,
     gap: Spacing.one,
+    backgroundColor: 'transparent',
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    backgroundColor: 'transparent',
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarEmoji: {
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  headerText: {
+    flex: 1,
+    gap: 2,
+    backgroundColor: 'transparent',
+  },
+  nameRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',

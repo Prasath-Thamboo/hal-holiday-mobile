@@ -2,14 +2,14 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { PlaceType } from '@/lib/types';
 
-const TYPE_OPTIONS: { value: PlaceType; label: string }[] = [
-  { value: 'restaurant', label: 'Restaurants' },
-  { value: 'mosque', label: 'Mosquées' },
-  { value: 'activity', label: 'Activités' },
+const TYPE_OPTIONS: { value: PlaceType; label: string; emoji: string; color: ThemeColor }[] = [
+  { value: 'restaurant', label: 'Restaurants', emoji: '🍽️', color: 'terracotta' },
+  { value: 'mosque', label: 'Mosquées', emoji: '🕌', color: 'primary' },
+  { value: 'activity', label: 'Activités', emoji: '✨', color: 'gold' },
 ];
 
 interface Props {
@@ -22,15 +22,18 @@ export function TypeFilterChips({ selected, onToggle }: Props) {
 
   return (
     <ThemedView style={styles.row}>
-      {TYPE_OPTIONS.map(({ value, label }) => {
+      {TYPE_OPTIONS.map(({ value, label, emoji, color }) => {
         const active = selected.includes(value);
+        const tint = theme[color];
         return (
           <Pressable key={value} onPress={() => onToggle(value)}>
             <ThemedView
-              type={active ? 'primary' : 'backgroundElement'}
-              style={[styles.chip, { borderColor: theme.border }]}>
+              style={[
+                styles.chip,
+                { borderColor: active ? tint : theme.border, backgroundColor: active ? tint : theme.backgroundElement },
+              ]}>
               <ThemedText type="small" style={{ color: active ? theme.onPrimary : theme.text }}>
-                {label}
+                {emoji} {label}
               </ThemedText>
             </ThemedView>
           </Pressable>

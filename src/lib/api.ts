@@ -1,12 +1,16 @@
 import { API_URL } from './config';
 import type {
+  AdminUserAccount,
   AuthTokens,
   AuthUser,
+  CreatePlaceInput,
   NearbyPlace,
   NearbyQuery,
   PaginatedResult,
   Place,
+  PlaceStats,
   PlaceType,
+  UserRole,
 } from './types';
 import { ApiError } from './types';
 
@@ -47,13 +51,56 @@ function buildQuery(params: Record<string, unknown>): string {
 // ── Places ────────────────────────────────────────────────────────────────────
 
 export const placesApi = {
-  list: (params?: { page?: number; limit?: number; types?: PlaceType[] }) =>
+  list: (params?: { page?: number; limit?: number; types?: PlaceType[]; search?: string }) =>
     request<PaginatedResult<Place>>(`/places?${buildQuery({ published: true, ...params })}`),
 
   nearby: (query: NearbyQuery) =>
     request<NearbyPlace[]>(`/places/nearby?${buildQuery(query as unknown as Record<string, unknown>)}`),
 
   bySlug: (slug: string) => request<Place>(`/places/slug/${encodeURIComponent(slug)}`),
+};
+
+// ── Admin: places ────────────────────────────────────────────────────────────
+
+export const adminPlacesApi = {
+  list: (params?: { page?: number; limit?: number; types?: PlaceType[]; search?: string }) =>
+    request<PaginatedResult<Place>>(`/places?${buildQuery(params ?? {})}`),
+
+  get: (id: string) => request<Place>(`/places/${id}`),
+
+  stats: (token: string) => request<PlaceStats>('/places/stats', { token }),
+
+  create: (dto: CreatePlaceInput, token: string) =>
+    request<Place>('/places', { method: 'POST', token, body: JSON.stringify(dto) }),
+
+  update: (id: string, dto: Partial<CreatePlaceInput>, token: string) =>
+    request<Place>(`/places/${id}`, { method: 'PATCH', token, body: JSON.stringify(dto) }),
+
+  remove: (id: string, token: string) =>
+    request<void>(`/places/${id}`, { method: 'DELETE', token }),
+};
+
+// ── Admin: users ─────────────────────────────────────────────────────────────
+
+export const usersApi = {
+  list: (token: string) => request<AdminUserAccount[]>('/users', { token }),
+
+  create: (dto: { email: string; password: string; role?: UserRole }, token: string) =>
+    request<AdminUserAccount>('/users', { method: 'POST', token, body: JSON.stringify(dto) }),
+
+  updateRole: (id: string, role: UserRole, token: string) =>
+    request<AdminUserAccount>(`/users/${id}/role`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify({ role }),
+    }),
+
+  updateStatus: (id: string, isActive: boolean, token: string) =>
+    request<AdminUserAccount>(`/users/${id}/status`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify({ isActive }),
+    }),
 };
 
 // ── Auth ─────────────────────────────────────────────────────────────────────

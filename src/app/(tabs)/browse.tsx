@@ -4,17 +4,29 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ErrorState } from '@/components/error-state';
 import { PlaceCard } from '@/components/place-card';
 import { PlaceMap } from '@/components/place-map';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { TypeFilterChips } from '@/components/type-filter-chips';
-import { Spacing } from '@/constants/theme';
+import { Input } from '@/components/ui/input';
+import { Spacing, WebTopBarInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { placesApi } from '@/lib/api';
 import type { PlaceType } from '@/lib/types';
 
 const LIMIT = 20;
+const SEARCH_DEBOUNCE_MS = 400;
+
+function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
 
 function SegmentButton({
   label,
@@ -39,15 +51,21 @@ function SegmentButton({
   );
 }
 
-function PlaceListView({ types }: { types: PlaceType[] }) {
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['places', types],
-    queryFn: ({ pageParam }) =>
-      placesApi.list({ page: pageParam, limit: LIMIT, types: types.length ? types : undefined }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) =>
-      lastPage.meta.page < lastPage.meta.totalPages ? lastPage.meta.page + 1 : undefined,
-  });
+function PlaceListView({ types, search }: { types: PlaceType[]; search: string }) {
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ['places', types, search],
+      queryFn: ({ pageParam }) =>
+        placesApi.list({
+          page: pageParam,
+          limit: LIMIT,
+          types: types.length ? types : undefined,
+          search: search || undefined,
+        }),
+      initialPageParam: 1,
+      getNextPageParam: (lastPage) =>
+        lastPage.meta.page < lastPage.meta.totalPages ? lastPage.meta.page + 1 : undefined,
+    });
 
   const places = data?.pages.flatMap((page) => page.data) ?? [];
 
@@ -57,6 +75,10 @@ function PlaceListView({ types }: { types: PlaceType[] }) {
         <ActivityIndicator />
       </ThemedView>
     );
+  }
+
+  if (isError) {
+    return <ErrorState message="Impossible de charger les lieux." onRetry={() => void refetch()} />;
   }
 
   return (
@@ -79,7 +101,7 @@ function PlaceListView({ types }: { types: PlaceType[] }) {
   );
 }
 
-function PlaceMapView({ types }: { types: PlaceType[] }) {
+function PlaceMapView({ types, search }: { types: PlaceType[]; search: string }) {
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
 
@@ -95,14 +117,15 @@ function PlaceMapView({ types }: { types: PlaceType[] }) {
     })();
   }, []);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['places-nearby', coords, types],
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['places-nearby', coords, types, search],
     queryFn: () =>
       placesApi.nearby({
         lat: coords!.latitude,
         lng: coords!.longitude,
-        radius: 5000,
+        radius: 20000,
         types: types.length ? types : undefined,
+        search: search || undefined,
       }),
     enabled: !!coords,
   });
@@ -125,6 +148,10 @@ function PlaceMapView({ types }: { types: PlaceType[] }) {
     );
   }
 
+  if (isError) {
+    return <ErrorState message="Impossible de charger les lieux à proximité." onRetry={() => void refetch()} />;
+  }
+
   return <PlaceMap places={data ?? []} userLocation={coords} />;
 }
 
@@ -132,6 +159,8 @@ export default function BrowseScreen() {
   const insets = useSafeAreaInsets();
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [types, setTypes] = useState<PlaceType[]>([]);
+  const [searchInput, setSearchInput] = useState('');
+  const search = useDebouncedValue(searchInput.trim(), SEARCH_DEBOUNCE_MS);
 
   function toggleType(type: PlaceType) {
     setTypes((prev) => (prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]));
@@ -139,8 +168,15 @@ export default function BrowseScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <ThemedView style={[styles.header, { paddingTop: insets.top + Spacing.three }]}>
+      <ThemedView style={[styles.header, { paddingTop: insets.top + WebTopBarInset + Spacing.three }]}>
         <ThemedText type="subtitle">Rechercher</ThemedText>
+        <Input
+          placeholder="Nom ou adresse…"
+          value={searchInput}
+          onChangeText={setSearchInput}
+          autoCapitalize="none"
+          returnKeyType="search"
+        />
         <ThemedView style={styles.segmentRow}>
           <SegmentButton label="Liste" active={viewMode === 'list'} onPress={() => setViewMode('list')} />
           <SegmentButton label="Carte" active={viewMode === 'map'} onPress={() => setViewMode('map')} />
@@ -148,7 +184,11 @@ export default function BrowseScreen() {
         <TypeFilterChips selected={types} onToggle={toggleType} />
       </ThemedView>
 
-      {viewMode === 'list' ? <PlaceListView types={types} /> : <PlaceMapView types={types} />}
+      {viewMode === 'list' ? (
+        <PlaceListView types={types} search={search} />
+      ) : (
+        <PlaceMapView types={types} search={search} />
+      )}
     </ThemedView>
   );
 }

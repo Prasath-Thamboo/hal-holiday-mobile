@@ -1,12 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet } from 'react-native';
 
+import { Button } from '@/components/ui/button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { placesApi } from '@/lib/api';
+
+const TYPE_STYLE: Record<string, { emoji: string; color: ThemeColor }> = {
+  restaurant: { emoji: '🍽️', color: 'terracotta' },
+  mosque: { emoji: '🕌', color: 'primary' },
+  activity: { emoji: '✨', color: 'gold' },
+};
+
+function openDirections(name: string, latitude: number, longitude: number) {
+  const label = encodeURIComponent(name);
+  const url = Platform.select({
+    ios: `maps:0,0?q=${label}@${latitude},${longitude}`,
+    android: `geo:${latitude},${longitude}?q=${latitude},${longitude}(${label})`,
+    default: `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
+  });
+  void Linking.openURL(url);
+}
 
 const TYPE_LABELS: Record<string, string> = {
   restaurant: 'Restaurant',
@@ -36,6 +53,7 @@ function Badge({ label, tone = 'default' }: { label: string; tone?: 'default' | 
 
 export default function PlaceDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
+  const theme = useTheme();
 
   const { data: place, isLoading } = useQuery({
     queryKey: ['place', slug],
@@ -50,19 +68,40 @@ export default function PlaceDetailScreen() {
     );
   }
 
+  const typeStyle = TYPE_STYLE[place.type];
+
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <ThemedView style={styles.badgeRow}>
-        <Badge label={TYPE_LABELS[place.type] ?? place.type} />
-        {place.halal_level && <Badge label={HALAL_LABELS[place.halal_level]} />}
-        {place.prayer_room && <Badge label="Salle de prière" />}
-        {place.serves_alcohol && <Badge label="Sert de l'alcool" tone="destructive" />}
+      <ThemedView style={styles.headerRow}>
+        {typeStyle && (
+          <ThemedView style={[styles.avatar, { backgroundColor: `${theme[typeStyle.color]}26` }]}>
+            <ThemedText style={styles.avatarEmoji}>{typeStyle.emoji}</ThemedText>
+          </ThemedView>
+        )}
+        <ThemedView style={styles.headerText}>
+          <ThemedView style={styles.badgeRow}>
+            <Badge label={TYPE_LABELS[place.type] ?? place.type} />
+            {place.halal_level && <Badge label={HALAL_LABELS[place.halal_level]} />}
+            {place.prayer_room && <Badge label="Salle de prière" />}
+            {place.serves_alcohol && <Badge label="Sert de l'alcool" tone="destructive" />}
+          </ThemedView>
+
+          <ThemedText type="title" style={styles.title}>
+            {place.name}
+          </ThemedText>
+          <ThemedText themeColor="textSecondary">{place.address}</ThemedText>
+        </ThemedView>
       </ThemedView>
 
-      <ThemedText type="title" style={styles.title}>
-        {place.name}
-      </ThemedText>
-      <ThemedText themeColor="textSecondary">{place.address}</ThemedText>
+      {place.latitude !== undefined && place.longitude !== undefined && (
+        <ThemedView style={styles.directionsButton}>
+          <Button
+            variant="outline"
+            onPress={() => openDirections(place.name, place.latitude!, place.longitude!)}>
+            Itinéraire
+          </Button>
+        </ThemedView>
+      )}
 
       {place.description && (
         <ThemedView style={styles.section}>
@@ -97,12 +136,32 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
     gap: Spacing.one,
   },
+  headerRow: {
+    flexDirection: 'row',
+    gap: Spacing.three,
+    backgroundColor: 'transparent',
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarEmoji: {
+    fontSize: 20,
+    lineHeight: 24,
+  },
+  headerText: {
+    flex: 1,
+    gap: Spacing.one,
+    backgroundColor: 'transparent',
+  },
   badgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.one,
     backgroundColor: 'transparent',
-    marginBottom: Spacing.one,
   },
   badge: {
     paddingHorizontal: Spacing.two,
@@ -110,8 +169,13 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.four,
   },
   title: {
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 26,
+    lineHeight: 34,
+  },
+  directionsButton: {
+    alignItems: 'flex-start',
+    marginTop: Spacing.two,
+    backgroundColor: 'transparent',
   },
   section: {
     marginTop: Spacing.four,
