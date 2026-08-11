@@ -47,6 +47,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="place/[slug]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="favorites" options={{ headerShown: true, title: 'Mes favoris' }} />
             <Stack.Screen name="admin" />
             <Stack.Screen
               name="auth/login"

@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { FavoriteButton } from '@/components/favorite-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
@@ -86,9 +87,12 @@ export default function PlaceDetailScreen() {
             {place.serves_alcohol && <Badge label="Sert de l'alcool" tone="destructive" />}
           </ThemedView>
 
-          <ThemedText type="title" style={styles.title}>
-            {place.name}
-          </ThemedText>
+          <ThemedView style={styles.titleRow}>
+            <ThemedText type="title" style={[styles.title, styles.titleFlex]}>
+              {place.name}
+            </ThemedText>
+            <FavoriteButton placeId={place.id} />
+          </ThemedView>
           <ThemedText themeColor="textSecondary">{place.address}</ThemedText>
         </ThemedView>
       </ThemedView>
@@ -167,6 +171,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: 2,
     borderRadius: Spacing.four,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    backgroundColor: 'transparent',
+  },
+  titleFlex: {
+    flex: 1,
   },
   title: {
     fontSize: 26,

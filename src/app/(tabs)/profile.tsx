@@ -57,6 +57,10 @@ export default function ProfileScreen() {
         </ThemedView>
       </ThemedView>
 
+      <Button variant="outline" onPress={() => router.push('/favorites')}>
+        Mes favoris
+      </Button>
+
       {user.role === 'admin' ? (
         <Button onPress={() => router.push('/admin')}>Administration</Button>
       ) : null}

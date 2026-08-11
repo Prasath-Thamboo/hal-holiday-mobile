@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { FavoriteButton } from '@/components/favorite-button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
@@ -52,6 +53,9 @@ export function PlaceCard({ place }: { place: Place | NearbyPlace }) {
       <Pressable style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundElement" style={styles.card}>
           {typeStyle && <ThemedView style={[styles.accentBar, { backgroundColor: theme[typeStyle.color] }]} />}
+          <ThemedView style={styles.favoriteOverlay}>
+            <FavoriteButton placeId={place.id} />
+          </ThemedView>
           <ThemedView style={styles.body}>
             <ThemedView style={styles.header}>
               {typeStyle && (
@@ -61,7 +65,7 @@ export function PlaceCard({ place }: { place: Place | NearbyPlace }) {
               )}
               <ThemedView style={styles.headerText}>
                 <ThemedView style={styles.nameRow}>
-                  <ThemedText type="smallBold" style={styles.name} numberOfLines={1}>
+                  <ThemedText type="smallBold" style={[styles.name, styles.nameWithOverlay]} numberOfLines={1}>
                     {place.name}
                   </ThemedText>
                   {distanceM !== null && (
@@ -96,6 +100,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: Spacing.three,
     overflow: 'hidden',
+  },
+  favoriteOverlay: {
+    position: 'absolute',
+    top: Spacing.one,
+    right: Spacing.one,
+    zIndex: 1,
+    backgroundColor: 'transparent',
   },
   accentBar: {
     width: 4,
@@ -137,6 +148,9 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
+  },
+  nameWithOverlay: {
+    paddingRight: Spacing.five,
   },
   pillRow: {
     flexDirection: 'row',
