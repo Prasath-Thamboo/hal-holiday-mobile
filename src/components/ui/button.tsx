@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 interface ButtonProps extends Omit<PressableProps, 'style'> {
   children: string;
-  variant?: 'primary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'outline' | 'ghost' | 'destructive';
   loading?: boolean;
 }
 
@@ -14,9 +14,8 @@ export function Button({ children, variant = 'primary', loading, disabled, ...pr
   const theme = useTheme();
   const isDisabled = disabled || loading;
 
-  const backgroundColor =
-    variant === 'primary' ? theme.primary : variant === 'outline' ? 'transparent' : 'transparent';
-  const textColor = variant === 'primary' ? theme.onPrimary : theme.text;
+  const backgroundColor = variant === 'primary' ? theme.primary : 'transparent';
+  const textColor = variant === 'destructive' ? theme.destructive : variant === 'primary' ? theme.onPrimary : theme.text;
 
   return (
     <Pressable
@@ -25,6 +24,7 @@ export function Button({ children, variant = 'primary', loading, disabled, ...pr
         styles.base,
         { backgroundColor },
         variant === 'outline' && { borderWidth: 1, borderColor: theme.border },
+        variant === 'destructive' && { borderWidth: 1, borderColor: theme.destructive },
         isDisabled && styles.disabled,
         pressed && !isDisabled && styles.pressed,
       ]}

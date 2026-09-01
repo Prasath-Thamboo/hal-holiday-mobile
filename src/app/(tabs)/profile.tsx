@@ -61,6 +61,10 @@ export default function ProfileScreen() {
         Mes favoris
       </Button>
 
+      <Button variant="outline" onPress={() => router.push('/account')}>
+        Gérer mon compte
+      </Button>
+
       {user.role === 'admin' ? (
         <Button onPress={() => router.push('/admin')}>Administration</Button>
       ) : null}

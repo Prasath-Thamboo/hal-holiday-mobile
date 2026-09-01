@@ -48,6 +48,9 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="place/[slug]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="favorites" options={{ headerShown: true, title: 'Mes favoris' }} />
+            <Stack.Screen name="account/index" options={{ headerShown: true, title: 'Mon compte' }} />
+            <Stack.Screen name="legal/privacy" options={{ headerShown: true, title: 'Confidentialité' }} />
+            <Stack.Screen name="legal/terms" options={{ headerShown: true, title: "Conditions d'utilisation" }} />
             <Stack.Screen name="admin" />
             <Stack.Screen
               name="auth/login"
