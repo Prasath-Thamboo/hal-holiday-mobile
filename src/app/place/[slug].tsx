@@ -9,11 +9,17 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { placesApi } from '@/lib/api';
+import { formatSlots, todaySummary, weekRows } from '@/lib/opening-hours';
 
 const TYPE_STYLE: Record<string, { emoji: string; color: ThemeColor }> = {
   restaurant: { emoji: '🍽️', color: 'terracotta' },
   mosque: { emoji: '🕌', color: 'primary' },
   activity: { emoji: '✨', color: 'gold' },
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  touristique: 'Lieu touristique',
+  divertissement: 'Lieu de divertissement',
 };
 
 function openDirections(name: string, latitude: number, longitude: number) {
@@ -81,7 +87,13 @@ export default function PlaceDetailScreen() {
         )}
         <ThemedView style={styles.headerText}>
           <ThemedView style={styles.badgeRow}>
-            <Badge label={TYPE_LABELS[place.type] ?? place.type} />
+            <Badge
+              label={
+                (place.category && CATEGORY_LABELS[place.category]) ??
+                TYPE_LABELS[place.type] ??
+                place.type
+              }
+            />
             {place.halal_level && <Badge label={HALAL_LABELS[place.halal_level]} />}
             {place.prayer_room && <Badge label="Salle de prière" />}
             {place.serves_alcohol && <Badge label="Sert de l'alcool" tone="destructive" />}
@@ -113,6 +125,23 @@ export default function PlaceDetailScreen() {
           <ThemedText themeColor="textSecondary" style={styles.description}>
             {place.description}
           </ThemedText>
+        </ThemedView>
+      )}
+
+      {place.opening_hours && (
+        <ThemedView style={styles.section}>
+          <ThemedText type="smallBold">Horaires</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            {todaySummary(place.opening_hours)}
+          </ThemedText>
+          {weekRows(place.opening_hours).map((row) => (
+            <ThemedText
+              key={row.day}
+              type="small"
+              themeColor={row.isToday ? 'text' : 'textSecondary'}>
+              {row.label.padEnd(9, ' ')} {formatSlots(row.slots)}
+            </ThemedText>
+          ))}
         </ThemedView>
       )}
 

@@ -49,6 +49,9 @@ export default function AdminHomeScreen() {
 
       <ThemedView style={styles.menu}>
         <Button onPress={() => router.push('/admin/places')}>Gérer les lieux</Button>
+        <Button variant="outline" onPress={() => router.push('/admin/promos')}>
+          Gérer les promotions
+        </Button>
         <Button variant="outline" onPress={() => router.push('/admin/users')}>
           Gérer les utilisateurs
         </Button>

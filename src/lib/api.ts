@@ -4,13 +4,24 @@ import type {
   AuthTokens,
   AuthUser,
   CreatePlaceInput,
+  CreatePromotionInput,
+  CreateTripInput,
+  CreateTripItemInput,
   NearbyPlace,
   NearbyQuery,
+  PaginatedPromotions,
   PaginatedResult,
   Place,
+  PlaceCategory,
   PlaceStats,
   PlaceType,
+  Promotion,
+  Trip,
+  TripDetail,
+  TripItem,
+  TripSummary,
   UpdatePreferencesPayload,
+  UpdateTripItemInput,
   UserRole,
 } from './types';
 import { ApiError } from './types';
@@ -52,13 +63,91 @@ function buildQuery(params: Record<string, unknown>): string {
 // ── Places ────────────────────────────────────────────────────────────────────
 
 export const placesApi = {
-  list: (params?: { page?: number; limit?: number; types?: PlaceType[]; search?: string }) =>
-    request<PaginatedResult<Place>>(`/places?${buildQuery({ published: true, ...params })}`),
+  list: (params?: {
+    page?: number;
+    limit?: number;
+    types?: PlaceType[];
+    categories?: PlaceCategory[];
+    search?: string;
+  }) => request<PaginatedResult<Place>>(`/places?${buildQuery({ published: true, ...params })}`),
 
   nearby: (query: NearbyQuery) =>
     request<NearbyPlace[]>(`/places/nearby?${buildQuery(query as unknown as Record<string, unknown>)}`),
 
   bySlug: (slug: string) => request<Place>(`/places/slug/${encodeURIComponent(slug)}`),
+};
+
+// ── Promotions ───────────────────────────────────────────────────────────────
+
+export const promotionsApi = {
+  list: (params?: {
+    page?: number;
+    limit?: number;
+    arrondissement?: number;
+    type?: PlaceType;
+  }) => request<PaginatedPromotions>(`/promotions?${buildQuery(params ?? {})}`),
+
+  get: (id: string) => request<Promotion>(`/promotions/${id}`),
+
+  adminList: (token: string, params?: { page?: number; limit?: number }) =>
+    request<PaginatedPromotions>(`/promotions/admin/list?${buildQuery(params ?? {})}`, {
+      token,
+    }),
+
+  create: (dto: CreatePromotionInput, token: string) =>
+    request<Promotion>('/promotions', { method: 'POST', token, body: JSON.stringify(dto) }),
+
+  update: (id: string, dto: Partial<CreatePromotionInput>, token: string) =>
+    request<Promotion>(`/promotions/${id}`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify(dto),
+    }),
+
+  remove: (id: string, token: string) =>
+    request<void>(`/promotions/${id}`, { method: 'DELETE', token }),
+
+  toggleActive: (id: string, token: string) =>
+    request<Promotion>(`/promotions/${id}/toggle-active`, { method: 'PATCH', token }),
+};
+
+// ── Trips (planning) ─────────────────────────────────────────────────────────
+
+export const tripsApi = {
+  list: (token: string) => request<TripSummary[]>('/trips', { token }),
+
+  get: (id: string, token: string) => request<TripDetail>(`/trips/${id}`, { token }),
+
+  create: (data: CreateTripInput, token: string) =>
+    request<Trip>('/trips', { method: 'POST', token, body: JSON.stringify(data) }),
+
+  update: (id: string, data: Partial<CreateTripInput>, token: string) =>
+    request<Trip>(`/trips/${id}`, { method: 'PATCH', token, body: JSON.stringify(data) }),
+
+  remove: (id: string, token: string) =>
+    request<void>(`/trips/${id}`, { method: 'DELETE', token }),
+
+  addItem: (tripId: string, data: CreateTripItemInput, token: string) =>
+    request<TripItem>(`/trips/${tripId}/items`, {
+      method: 'POST',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  updateItem: (
+    tripId: string,
+    itemId: string,
+    data: UpdateTripItemInput,
+    token: string,
+  ) =>
+    request<TripItem>(`/trips/${tripId}/items/${itemId}`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  removeItem: (tripId: string, itemId: string, token: string) =>
+    request<void>(`/trips/${tripId}/items/${itemId}`, { method: 'DELETE', token }),
 };
 
 // ── Favorites ─────────────────────────────────────────────────────────────────

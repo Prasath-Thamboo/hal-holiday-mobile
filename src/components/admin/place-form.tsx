@@ -1,18 +1,25 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch } from 'react-native';
 
+import { OpeningHoursEditor } from '@/components/admin/opening-hours-editor';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { CreatePlaceInput, Place, PlaceType } from '@/lib/types';
+import type { CreatePlaceInput, OpeningHours, Place, PlaceCategory, PlaceType } from '@/lib/types';
 
 const TYPE_OPTIONS: { value: PlaceType; label: string }[] = [
   { value: 'restaurant', label: 'Restaurant' },
   { value: 'mosque', label: 'Mosquée' },
   { value: 'activity', label: 'Activité' },
+];
+
+const CATEGORY_OPTIONS: { value: PlaceCategory | null; label: string }[] = [
+  { value: null, label: 'Non renseignée' },
+  { value: 'touristique', label: 'Touristique' },
+  { value: 'divertissement', label: 'Divertissement' },
 ];
 
 const HALAL_LEVEL_OPTIONS = [1, 2, 3, 4];
@@ -86,6 +93,10 @@ interface Props {
 export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
   const theme = useTheme();
   const [type, setType] = useState<PlaceType>(initialValue?.type ?? 'restaurant');
+  const [category, setCategory] = useState<PlaceCategory | null>(initialValue?.category ?? null);
+  const [openingHours, setOpeningHours] = useState<OpeningHours | null>(
+    initialValue?.opening_hours ?? null,
+  );
   const [name, setName] = useState(initialValue?.name ?? '');
   const [slug, setSlug] = useState(initialValue?.slug ?? '');
   const [description, setDescription] = useState(initialValue?.description ?? '');
@@ -133,6 +144,8 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
         city: city.trim() || undefined,
         latitude: latitudeNum,
         longitude: longitudeNum,
+        category: type === 'activity' ? category : null,
+        opening_hours: openingHours,
         halal_level: halalLevel ?? undefined,
         serves_alcohol: servesAlcohol,
         prayer_room: prayerRoom,
@@ -150,6 +163,12 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
       <FormField label="Type">
         <ChoiceRow options={TYPE_OPTIONS} value={type} onChange={setType} />
       </FormField>
+
+      {type === 'activity' ? (
+        <FormField label="Sous-catégorie">
+          <ChoiceRow options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
+        </FormField>
+      ) : null}
 
       <FormField label="Nom">
         <Input value={name} onChangeText={setName} placeholder="Le Jardin de Marrakech" />
@@ -208,6 +227,10 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
           value={halalLevel}
           onChange={setHalalLevel}
         />
+      </FormField>
+
+      <FormField label="Horaires d'ouverture">
+        <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
       </FormField>
 
       <SwitchField label="Sert de l'alcool" value={servesAlcohol} onChange={setServesAlcohol} />

@@ -1,11 +1,13 @@
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/components/error-state';
+import { MapFilters, type MapSubType } from '@/components/map-filters';
 import { PlaceCard } from '@/components/place-card';
+import { PlaceDetailSheet } from '@/components/place-detail-sheet';
 import { PlaceMap } from '@/components/place-map';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -13,11 +15,14 @@ import { TypeFilterChips } from '@/components/type-filter-chips';
 import { Input } from '@/components/ui/input';
 import { Spacing, WebTopBarInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { placesApi } from '@/lib/api';
-import type { PlaceType } from '@/lib/types';
+import type { NearbyPlace, PlaceCategory, PlaceType } from '@/lib/types';
 
 const LIMIT = 20;
 const SEARCH_DEBOUNCE_MS = 400;
+const PARIS = { latitude: 48.8566, longitude: 2.3522 };
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -26,6 +31,26 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
     return () => clearTimeout(timer);
   }, [value, delayMs]);
   return debounced;
+}
+
+function subtypesToQuery(subtypes: Set<MapSubType>): {
+  types?: PlaceType[];
+  categories?: PlaceCategory[];
+} {
+  if (subtypes.size === 0) return {};
+  const types = new Set<PlaceType>();
+  const categories = new Set<PlaceCategory>();
+  for (const s of subtypes) {
+    if (s === 'mosque' || s === 'restaurant') types.add(s);
+    else {
+      types.add('activity');
+      categories.add(s);
+    }
+  }
+  return {
+    types: [...types],
+    categories: categories.size ? [...categories] : undefined,
+  };
 }
 
 function SegmentButton({
@@ -101,58 +126,115 @@ function PlaceListView({ types, search }: { types: PlaceType[]; search: string }
   );
 }
 
-function PlaceMapView({ types, search }: { types: PlaceType[]; search: string }) {
+function PlaceMapView({ search }: { search: string }) {
+  const { user } = useAuth();
+  const { t } = useI18n();
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [permissionDenied, setPermissionDenied] = useState(false);
+  const [usingFallback, setUsingFallback] = useState(false);
+
+  const [subtypes, setSubtypes] = useState<Set<MapSubType>>(new Set());
+  const [halalOverride, setHalalOverride] = useState<number | null>(null);
+  const [noAlcohol, setNoAlcohol] = useState(false);
+  const [radius, setRadius] = useState(2000);
+  const [selected, setSelected] = useState<NearbyPlace | null>(null);
+
+  // Défaut = préférence du profil (chargée async), tant que l'utilisateur
+  // n'a pas bougé le curseur lui-même.
+  const profileHalal = user?.halalStrictnessPreference ?? null;
+  const minHalal = halalOverride ?? profileHalal ?? 1;
 
   useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setPermissionDenied(true);
+        setCoords(PARIS);
+        setUsingFallback(true);
         return;
       }
-      const pos = await Location.getCurrentPositionAsync({});
-      setCoords({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+      try {
+        const pos = await Location.getCurrentPositionAsync({});
+        setCoords({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+      } catch {
+        setCoords(PARIS);
+        setUsingFallback(true);
+      }
     })();
   }, []);
 
+  const { types, categories } = useMemo(() => subtypesToQuery(subtypes), [subtypes]);
+
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['places-nearby', coords, types, search],
+    queryKey: ['places-nearby', coords, types, categories, minHalal, noAlcohol, radius, search],
     queryFn: () =>
       placesApi.nearby({
         lat: coords!.latitude,
         lng: coords!.longitude,
-        radius: 20000,
-        types: types.length ? types : undefined,
+        radius,
+        types,
+        categories,
+        minHalal: minHalal > 1 ? minHalal : undefined,
+        noAlcohol: noAlcohol || undefined,
         search: search || undefined,
       }),
     enabled: !!coords,
   });
 
-  if (permissionDenied) {
-    return (
-      <ThemedView style={styles.centered}>
-        <ThemedText themeColor="textSecondary" style={styles.centerText}>
-          Autorisez la localisation pour voir les lieux sur la carte.
-        </ThemedText>
+  function toggleSubtype(value: MapSubType) {
+    setSubtypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(value)) next.delete(value);
+      else next.add(value);
+      return next;
+    });
+  }
+
+  return (
+    <ThemedView style={styles.mapWrap}>
+      <ThemedView style={styles.mapFilters}>
+        <MapFilters
+          subtypes={subtypes}
+          onToggleSubtype={toggleSubtype}
+          minHalal={minHalal}
+          onMinHalal={setHalalOverride}
+          isHalalFromProfile={halalOverride === null && profileHalal !== null}
+          noAlcohol={noAlcohol}
+          onToggleAlcohol={setNoAlcohol}
+          radius={radius}
+          onRadius={setRadius}
+        />
+        {usingFallback ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('carte.fallback')}
+          </ThemedText>
+        ) : null}
       </ThemedView>
-    );
-  }
 
-  if (!coords || isLoading) {
-    return (
-      <ThemedView style={styles.centered}>
-        <ActivityIndicator />
+      <ThemedView style={styles.mapArea}>
+        {!coords || isLoading ? (
+          <ThemedView style={styles.centered}>
+            <ActivityIndicator />
+          </ThemedView>
+        ) : isError ? (
+          <ErrorState
+            message="Impossible de charger les lieux à proximité."
+            onRetry={() => void refetch()}
+          />
+        ) : (
+          <>
+            <PlaceMap
+              places={data ?? []}
+              userLocation={coords}
+              selectedId={selected?.id ?? null}
+              onSelect={setSelected}
+            />
+            {selected ? (
+              <PlaceDetailSheet place={selected} onClose={() => setSelected(null)} />
+            ) : null}
+          </>
+        )}
       </ThemedView>
-    );
-  }
-
-  if (isError) {
-    return <ErrorState message="Impossible de charger les lieux à proximité." onRetry={() => void refetch()} />;
-  }
-
-  return <PlaceMap places={data ?? []} userLocation={coords} />;
+    </ThemedView>
+  );
 }
 
 export default function BrowseScreen() {
@@ -181,13 +263,15 @@ export default function BrowseScreen() {
           <SegmentButton label="Liste" active={viewMode === 'list'} onPress={() => setViewMode('list')} />
           <SegmentButton label="Carte" active={viewMode === 'map'} onPress={() => setViewMode('map')} />
         </ThemedView>
-        <TypeFilterChips selected={types} onToggle={toggleType} />
+        {viewMode === 'list' ? (
+          <TypeFilterChips selected={types} onToggle={toggleType} />
+        ) : null}
       </ThemedView>
 
       {viewMode === 'list' ? (
         <PlaceListView types={types} search={search} />
       ) : (
-        <PlaceMapView types={types} search={search} />
+        <PlaceMapView search={search} />
       )}
     </ThemedView>
   );
@@ -220,14 +304,23 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.six,
     gap: Spacing.two,
   },
+  mapWrap: {
+    flex: 1,
+  },
+  mapFilters: {
+    paddingHorizontal: Spacing.three,
+    paddingBottom: Spacing.two,
+    gap: Spacing.two,
+    backgroundColor: 'transparent',
+  },
+  mapArea: {
+    flex: 1,
+  },
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: Spacing.four,
-  },
-  centerText: {
-    textAlign: 'center',
   },
   footerSpinner: {
     marginVertical: Spacing.three,

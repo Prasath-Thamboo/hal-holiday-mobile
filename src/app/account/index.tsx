@@ -10,6 +10,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { usersMeApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n/dictionaries';
 import { ApiError, type NotificationPreferences } from '@/lib/types';
 
 const HALAL_LABELS: Record<number, string> = {
@@ -97,6 +99,7 @@ function PreferencesForm({
   onSaved: () => void;
 }) {
   const theme = useTheme();
+  const { t, setLocale } = useI18n();
   const [lang, setLang] = useState(language);
   const [halal, setHalal] = useState<number | null>(halalStrictnessPreference);
   const [notifs, setNotifs] = useState(notificationPreferences);
@@ -121,7 +124,7 @@ function PreferencesForm({
   return (
     <ThemedView style={styles.formGap}>
       <ThemedText type="small" themeColor="textSecondary">
-        Langue
+        {t('profile.language')}
       </ThemedText>
       <ThemedView style={styles.chipRow}>
         {(['fr', 'en'] as const).map((code) => (
@@ -130,6 +133,7 @@ function PreferencesForm({
             disabled={saving}
             onPress={() => {
               setLang(code);
+              setLocale(code as Locale); // bascule immédiate de l'UI
               void save({ language: code });
             }}
             style={[
@@ -145,7 +149,7 @@ function PreferencesForm({
       </ThemedView>
 
       <ThemedText type="small" themeColor="textSecondary" style={styles.fieldSpacing}>
-        Rigueur halal par défaut
+        {t('profile.halal_default')}
       </ThemedText>
       <ThemedView style={styles.chipRow}>
         {[1, 2, 3, 4].map((level) => (

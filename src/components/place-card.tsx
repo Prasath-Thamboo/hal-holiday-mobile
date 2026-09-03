@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { isOpenAt } from '@/lib/opening-hours';
 import type { NearbyPlace, Place } from '@/lib/types';
 
 const TYPE_LABELS: Record<string, string> = {
@@ -78,6 +79,9 @@ export function PlaceCard({ place }: { place: Place | NearbyPlace }) {
                   <Pill label={TYPE_LABELS[place.type] ?? place.type} />
                   {halalLabel && <Pill label={halalLabel} />}
                   {place.prayer_room && <Pill label="Salle de prière" />}
+                  {place.opening_hours && (
+                    <Pill label={isOpenAt(place.opening_hours) ? 'Ouvert' : 'Fermé'} />
+                  )}
                 </ThemedView>
               </ThemedView>
             </ThemedView>

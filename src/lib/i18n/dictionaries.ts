@@ -1,0 +1,146 @@
+/**
+ * Dictionnaires FR/EN. Structure plate à deux niveaux (`section.clé`).
+ * Interpolation : `{param}` dans la valeur, résolu par `t(key, { param })`.
+ *
+ * Migration incrémentale : les écrans non traduits gardent du texte en dur.
+ */
+export const LOCALES = ['fr', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'fr';
+
+type Dict = Record<string, Record<string, string>>;
+
+export const dictionaries: Record<Locale, Dict> = {
+  fr: {
+    tabs: {
+      home: 'Accueil',
+      browse: 'Rechercher',
+      promos: 'Promos',
+      sejour: 'Mon séjour',
+      profile: 'Profil',
+    },
+    common: {
+      loading: 'Chargement…',
+      retry: 'Réessayer',
+      close: 'Fermer',
+      save: 'Enregistrer',
+    },
+    carte: {
+      filter_mosque: '🕌 Mosquées',
+      filter_restaurant: '🍽️ Restaurants',
+      filter_tourism: '🏛️ Touristique',
+      filter_entertainment: '🎭 Divertissement',
+      halal_min: 'Rigueur halal min.',
+      halal_from_profile: 'profil',
+      radius: 'Rayon',
+      hide_alcohol: 'Masquer les lieux servant de l’alcool',
+      fallback: 'Localisation indisponible — carte centrée sur Paris.',
+    },
+    profile: {
+      language: "Langue de l'application",
+      halal_default: 'Rigueur halal par défaut',
+    },
+    planning: {
+      title: 'Mon séjour',
+      sign_in: 'Connectez-vous pour créer et retrouver vos séjours.',
+      new_trip: 'Nouveau séjour',
+      trip_title: 'Titre du séjour',
+      start_date: 'Arrivée',
+      end_date: 'Départ',
+      create: 'Créer',
+      cancel: 'Annuler',
+      save: 'Enregistrer',
+      edit: 'Modifier',
+      delete_trip: 'Supprimer le séjour',
+      delete_confirm: 'Supprimer ce séjour et tous ses lieux ?',
+      no_trips: 'Aucun séjour pour le moment.',
+      days: '{n} j',
+      places: '{n} lieux',
+      back: 'Séjours',
+      slot_matin: 'Matin',
+      slot_midi: 'Midi',
+      slot_apres_midi: 'Après-midi',
+      slot_soir: 'Soir',
+      add_place: 'Ajouter un lieu',
+      search_places: 'Rechercher un lieu…',
+      pick_from_favorites: 'Depuis mes favoris',
+      empty_day: 'Rien de prévu ce jour.',
+      remove: 'Retirer',
+    },
+    promos: {
+      title: 'Promos',
+      subtitle: 'Les bons plans des lieux partenaires.',
+      none: 'Aucune promotion en cours.',
+      valid_until: "Jusqu'au {date}",
+      code: 'Code',
+      see_place: 'Voir le lieu',
+      ended: 'Terminée',
+    },
+  },
+  en: {
+    tabs: {
+      home: 'Home',
+      browse: 'Search',
+      promos: 'Deals',
+      sejour: 'My trip',
+      profile: 'Profile',
+    },
+    common: {
+      loading: 'Loading…',
+      retry: 'Retry',
+      close: 'Close',
+      save: 'Save',
+    },
+    carte: {
+      filter_mosque: '🕌 Mosques',
+      filter_restaurant: '🍽️ Restaurants',
+      filter_tourism: '🏛️ Sightseeing',
+      filter_entertainment: '🎭 Leisure',
+      halal_min: 'Min. halal strictness',
+      halal_from_profile: 'profile',
+      radius: 'Radius',
+      hide_alcohol: 'Hide places serving alcohol',
+      fallback: 'Location unavailable — map centred on Paris.',
+    },
+    profile: {
+      language: 'App language',
+      halal_default: 'Default halal strictness',
+    },
+    planning: {
+      title: 'My trip',
+      sign_in: 'Sign in to create and find your trips.',
+      new_trip: 'New trip',
+      trip_title: 'Trip title',
+      start_date: 'Arrival',
+      end_date: 'Departure',
+      create: 'Create',
+      cancel: 'Cancel',
+      save: 'Save',
+      edit: 'Edit',
+      delete_trip: 'Delete trip',
+      delete_confirm: 'Delete this trip and all its places?',
+      no_trips: 'No trips yet.',
+      days: '{n}d',
+      places: '{n} places',
+      back: 'Trips',
+      slot_matin: 'Morning',
+      slot_midi: 'Midday',
+      slot_apres_midi: 'Afternoon',
+      slot_soir: 'Evening',
+      add_place: 'Add a place',
+      search_places: 'Search a place…',
+      pick_from_favorites: 'From my favorites',
+      empty_day: 'Nothing planned this day.',
+      remove: 'Remove',
+    },
+    promos: {
+      title: 'Deals',
+      subtitle: 'Offers from partner venues.',
+      none: 'No current deals.',
+      valid_until: 'Until {date}',
+      code: 'Code',
+      see_place: 'View venue',
+      ended: 'Ended',
+    },
+  },
+};
