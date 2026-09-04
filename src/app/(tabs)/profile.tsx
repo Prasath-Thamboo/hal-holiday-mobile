@@ -8,26 +8,28 @@ import { Button } from '@/components/ui/button';
 import { Spacing, WebTopBarInset } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 export default function ProfileScreen() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
+  const { t } = useI18n();
 
   if (isLoading) return null;
 
   if (!user) {
     return (
       <ThemedView style={[styles.container, styles.centered, { paddingTop: insets.top + WebTopBarInset }]}>
-        <ThemedText type="subtitle">Profil</ThemedText>
+        <ThemedText type="subtitle">{t('profile.title')}</ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.hint}>
-          Connectez-vous pour accéder à votre compte.
+          {t('profile.sign_in_hint')}
         </ThemedText>
         <ThemedView style={styles.buttonGroup}>
-          <Button onPress={() => router.push('/auth/login')}>Se connecter</Button>
+          <Button onPress={() => router.push('/auth/login')}>{t('profile.sign_in')}</Button>
           <Button variant="outline" onPress={() => router.push('/auth/register')}>
-            Créer un compte
+            {t('profile.create_account')}
           </Button>
         </ThemedView>
       </ThemedView>
@@ -36,13 +38,13 @@ export default function ProfileScreen() {
 
   return (
     <ThemedView style={[styles.container, { paddingTop: insets.top + WebTopBarInset + Spacing.five }]}>
-      <ThemedText type="subtitle">Profil</ThemedText>
+      <ThemedText type="subtitle">{t('profile.title')}</ThemedText>
 
       <ThemedView type="backgroundElement" style={styles.card}>
-        <ThemedText type="smallBold">Email</ThemedText>
+        <ThemedText type="smallBold">{t('profile.email')}</ThemedText>
         <ThemedText themeColor="textSecondary">{user.email}</ThemedText>
         <ThemedText type="smallBold" style={styles.roleLabel}>
-          Rôle
+          {t('profile.role')}
         </ThemedText>
         <ThemedView
           style={[
@@ -52,25 +54,25 @@ export default function ProfileScreen() {
           <ThemedText
             type="small"
             style={{ color: user.role === 'admin' ? theme.terracotta : theme.textSecondary }}>
-            {user.role === 'admin' ? 'Administrateur' : 'Utilisateur'}
+            {user.role === 'admin' ? t('profile.role_admin') : t('profile.role_user')}
           </ThemedText>
         </ThemedView>
       </ThemedView>
 
       <Button variant="outline" onPress={() => router.push('/favorites')}>
-        Mes favoris
+        {t('profile.favorites')}
       </Button>
 
       <Button variant="outline" onPress={() => router.push('/account')}>
-        Gérer mon compte
+        {t('profile.manage_account')}
       </Button>
 
       {user.role === 'admin' ? (
-        <Button onPress={() => router.push('/admin')}>Administration</Button>
+        <Button onPress={() => router.push('/admin')}>{t('profile.admin')}</Button>
       ) : null}
 
       <Button variant="outline" onPress={() => void logout()}>
-        Se déconnecter
+        {t('profile.logout')}
       </Button>
     </ThemedView>
   );

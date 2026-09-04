@@ -22,10 +22,10 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>{t('tabs.home')}</TabButton>
+            <TabButton>{t('tabs.carte')}</TabButton>
           </TabTrigger>
-          <TabTrigger name="browse" href="/browse" asChild>
-            <TabButton>{t('tabs.browse')}</TabButton>
+          <TabTrigger name="sejour" href="/sejour" asChild>
+            <TabButton>{t('tabs.sejour')}</TabButton>
           </TabTrigger>
           <TabTrigger name="promos" href="/promos" asChild>
             <TabButton>{t('tabs.promos')}</TabButton>

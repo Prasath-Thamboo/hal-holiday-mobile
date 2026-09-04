@@ -8,19 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/lib/i18n';
 import type { CreatePlaceInput, OpeningHours, Place, PlaceCategory, PlaceType } from '@/lib/types';
-
-const TYPE_OPTIONS: { value: PlaceType; label: string }[] = [
-  { value: 'restaurant', label: 'Restaurant' },
-  { value: 'mosque', label: 'Mosquée' },
-  { value: 'activity', label: 'Activité' },
-];
-
-const CATEGORY_OPTIONS: { value: PlaceCategory | null; label: string }[] = [
-  { value: null, label: 'Non renseignée' },
-  { value: 'touristique', label: 'Touristique' },
-  { value: 'divertissement', label: 'Divertissement' },
-];
 
 const HALAL_LEVEL_OPTIONS = [1, 2, 3, 4];
 
@@ -92,6 +81,19 @@ interface Props {
 
 export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
   const theme = useTheme();
+  const { t } = useI18n();
+
+  const TYPE_OPTIONS: { value: PlaceType; label: string }[] = [
+    { value: 'restaurant', label: t('admin.f_type_restaurant') },
+    { value: 'mosque', label: t('admin.f_type_mosque') },
+    { value: 'activity', label: t('admin.f_type_activity') },
+  ];
+  const CATEGORY_OPTIONS: { value: PlaceCategory | null; label: string }[] = [
+    { value: null, label: t('admin.f_cat_none') },
+    { value: 'touristique', label: t('admin.f_cat_touristique') },
+    { value: 'divertissement', label: t('admin.f_cat_divertissement') },
+  ];
+
   const [type, setType] = useState<PlaceType>(initialValue?.type ?? 'restaurant');
   const [category, setCategory] = useState<PlaceCategory | null>(initialValue?.category ?? null);
   const [openingHours, setOpeningHours] = useState<OpeningHours | null>(
@@ -124,11 +126,11 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
     const longitudeNum = parseFloat(longitude);
 
     if (!name.trim() || !slug.trim() || !address.trim()) {
-      setError('Nom, slug et adresse sont obligatoires.');
+      setError(t('admin.f_err_required'));
       return;
     }
     if (Number.isNaN(arrondissementNum) || Number.isNaN(latitudeNum) || Number.isNaN(longitudeNum)) {
-      setError('Arrondissement, latitude et longitude doivent être des nombres.');
+      setError(t('admin.f_err_numbers'));
       return;
     }
 
@@ -152,7 +154,7 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
         published,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue.');
+      setError(err instanceof Error ? err.message : t('common.generic_error'));
     } finally {
       setSubmitting(false);
     }
@@ -160,21 +162,21 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <FormField label="Type">
+      <FormField label={t('admin.f_type')}>
         <ChoiceRow options={TYPE_OPTIONS} value={type} onChange={setType} />
       </FormField>
 
       {type === 'activity' ? (
-        <FormField label="Sous-catégorie">
+        <FormField label={t('admin.f_subcategory')}>
           <ChoiceRow options={CATEGORY_OPTIONS} value={category} onChange={setCategory} />
         </FormField>
       ) : null}
 
-      <FormField label="Nom">
+      <FormField label={t('admin.f_name')}>
         <Input value={name} onChangeText={setName} placeholder="Le Jardin de Marrakech" />
       </FormField>
 
-      <FormField label="Slug">
+      <FormField label={t('admin.f_slug')}>
         <Input
           value={slug}
           onChangeText={setSlug}
@@ -183,21 +185,21 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
         />
       </FormField>
 
-      <FormField label="Description">
+      <FormField label={t('admin.f_description')}>
         <Input
           value={description}
           onChangeText={setDescription}
-          placeholder="Description du lieu…"
+          placeholder={t('admin.f_desc_ph')}
           multiline
           style={styles.multiline}
         />
       </FormField>
 
-      <FormField label="Adresse">
+      <FormField label={t('admin.f_address')}>
         <Input value={address} onChangeText={setAddress} placeholder="12 rue de la Paix, 75002 Paris" />
       </FormField>
 
-      <FormField label="Arrondissement (1-20)">
+      <FormField label={t('admin.f_arrondissement')}>
         <Input
           value={arrondissement}
           onChangeText={setArrondissement}
@@ -206,22 +208,22 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
         />
       </FormField>
 
-      <FormField label="Ville">
+      <FormField label={t('admin.f_city')}>
         <Input value={city} onChangeText={setCity} placeholder="Paris" />
       </FormField>
 
-      <FormField label="Latitude">
+      <FormField label={t('admin.f_latitude')}>
         <Input value={latitude} onChangeText={setLatitude} placeholder="48.8698" keyboardType="numbers-and-punctuation" />
       </FormField>
 
-      <FormField label="Longitude">
+      <FormField label={t('admin.f_longitude')}>
         <Input value={longitude} onChangeText={setLongitude} placeholder="2.3309" keyboardType="numbers-and-punctuation" />
       </FormField>
 
-      <FormField label="Niveau halal">
+      <FormField label={t('admin.f_halal_level')}>
         <ChoiceRow
           options={[
-            { value: null, label: 'Non défini' },
+            { value: null, label: t('admin.f_halal_none') },
             ...HALAL_LEVEL_OPTIONS.map((level) => ({ value: level, label: String(level) })),
           ]}
           value={halalLevel}
@@ -229,13 +231,13 @@ export function PlaceForm({ initialValue, submitLabel, onSubmit }: Props) {
         />
       </FormField>
 
-      <FormField label="Horaires d'ouverture">
+      <FormField label={t('admin.f_hours')}>
         <OpeningHoursEditor value={openingHours} onChange={setOpeningHours} />
       </FormField>
 
-      <SwitchField label="Sert de l'alcool" value={servesAlcohol} onChange={setServesAlcohol} />
-      <SwitchField label="Salle de prière" value={prayerRoom} onChange={setPrayerRoom} />
-      <SwitchField label="Publié" value={published} onChange={setPublished} />
+      <SwitchField label={t('admin.f_serves_alcohol')} value={servesAlcohol} onChange={setServesAlcohol} />
+      <SwitchField label={t('admin.f_prayer_room')} value={prayerRoom} onChange={setPrayerRoom} />
+      <SwitchField label={t('admin.f_published')} value={published} onChange={setPublished} />
 
       {error ? (
         <ThemedText style={{ color: theme.destructive }} type="small">

@@ -15,23 +15,18 @@ export default function AppTabs() {
       indicatorColor={colors.backgroundElement}
       labelStyle={{ selected: { color: colors.text } }}>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="house" md="home" />
+        <NativeTabs.Trigger.Label>{t('tabs.carte')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="map" md="map" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="browse">
-        <NativeTabs.Trigger.Label>{t('tabs.browse')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
+      <NativeTabs.Trigger name="sejour">
+        <NativeTabs.Trigger.Label>{t('tabs.sejour')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="calendar" md="event" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="promos">
         <NativeTabs.Trigger.Label>{t('tabs.promos')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="tag" md="local_offer" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="sejour">
-        <NativeTabs.Trigger.Label>{t('tabs.sejour')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="airplane" md="flight" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="profile">

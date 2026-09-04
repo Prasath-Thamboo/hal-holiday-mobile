@@ -6,6 +6,7 @@ import { PromotionForm } from '@/components/admin/promotion-form';
 import { ThemedView } from '@/components/themed-view';
 import { promotionsApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import type { CreatePromotionInput } from '@/lib/types';
 
 export default function EditPromoScreen() {
@@ -13,6 +14,7 @@ export default function EditPromoScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
   const qc = useQueryClient();
+  const { t } = useI18n();
 
   const { data: promo, isLoading } = useQuery({
     queryKey: ['promotion', id],
@@ -38,7 +40,7 @@ export default function EditPromoScreen() {
   return (
     <PromotionForm
       initialValue={promo}
-      submitLabel="Mettre à jour"
+      submitLabel={t('admin.update')}
       onSubmit={handleSubmit}
     />
   );

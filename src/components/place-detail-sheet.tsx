@@ -8,13 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { halalFull, halalTag } from '@/lib/halal';
+import { useI18n } from '@/lib/i18n';
 import { formatSlots, todaySummary, weekRows } from '@/lib/opening-hours';
 import type { NearbyPlace } from '@/lib/types';
-
-const CATEGORY_LABELS: Record<string, string> = {
-  touristique: 'Touristique',
-  divertissement: 'Divertissement',
-};
 
 function openDirections(name: string, latitude: number, longitude: number) {
   const label = encodeURIComponent(name);
@@ -42,6 +38,7 @@ interface Props {
 export function PlaceDetailSheet({ place, onClose }: Props) {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useI18n();
   const tag = halalTag(place.halal_level);
 
   return (
@@ -52,7 +49,7 @@ export function PlaceDetailSheet({ place, onClose }: Props) {
         </ThemedText>
         <Pressable onPress={onClose} hitSlop={8}>
           <ThemedText type="small" themeColor="textSecondary">
-            Fermer
+            {t('common.close')}
           </ThemedText>
         </Pressable>
       </ThemedView>
@@ -60,9 +57,9 @@ export function PlaceDetailSheet({ place, onClose }: Props) {
       <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
         <ThemedView style={styles.badgeRow}>
           {tag ? <Badge label={tag} /> : null}
-          {place.category ? <Badge label={CATEGORY_LABELS[place.category]} /> : null}
-          {place.prayer_room ? <Badge label="Salle de prière" /> : null}
-          {place.serves_alcohol ? <Badge label="Sert de l'alcool" /> : null}
+          {place.category ? <Badge label={t(`place.category_${place.category}`)} /> : null}
+          {place.prayer_room ? <Badge label={t('place.prayer_room')} /> : null}
+          {place.serves_alcohol ? <Badge label={t('place.serves_alcohol')} /> : null}
         </ThemedView>
 
         <ThemedText type="small" themeColor="textSecondary">
@@ -83,7 +80,7 @@ export function PlaceDetailSheet({ place, onClose }: Props) {
           </ThemedView>
         ) : (
           <ThemedText type="small" themeColor="textSecondary">
-            Horaires non renseignés.
+            {t('place.hours_unknown')}
           </ThemedText>
         )}
 
@@ -101,13 +98,13 @@ export function PlaceDetailSheet({ place, onClose }: Props) {
             onPress={() =>
               router.push({ pathname: '/place/[slug]', params: { slug: place.slug } })
             }>
-            Fiche
+            {t('place.details')}
           </Button>
         </ThemedView>
         <ThemedView style={styles.actionButton}>
           <Button
             onPress={() => openDirections(place.name, place.latitude, place.longitude)}>
-            Itinéraire
+            {t('place.directions')}
           </Button>
         </ThemedView>
         <FavoriteButton placeId={place.id} />

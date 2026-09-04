@@ -5,12 +5,14 @@ import { PlaceForm } from '@/components/admin/place-form';
 import { ThemedView } from '@/components/themed-view';
 import { adminPlacesApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import type { CreatePlaceInput } from '@/lib/types';
 
 export default function NewPlaceScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   async function handleSubmit(dto: CreatePlaceInput) {
     await adminPlacesApi.create(dto, accessToken!);
@@ -21,7 +23,7 @@ export default function NewPlaceScreen() {
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <PlaceForm submitLabel="Créer le lieu" onSubmit={handleSubmit} />
+      <PlaceForm submitLabel={t('admin.create_place')} onSubmit={handleSubmit} />
     </ThemedView>
   );
 }

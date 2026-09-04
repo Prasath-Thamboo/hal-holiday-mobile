@@ -8,11 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { ApiError } from '@/lib/types';
 
 export default function LoginScreen() {
   const { login } = useAuth();
   const router = useRouter();
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,8 +25,8 @@ export default function LoginScreen() {
       await login(email, password);
       router.back();
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'Une erreur est survenue.';
-      Alert.alert('Connexion impossible', msg);
+      const msg = err instanceof ApiError ? err.message : t('common.generic_error');
+      Alert.alert(t('auth.login_failed'), msg);
     } finally {
       setLoading(false);
     }
@@ -33,7 +35,7 @@ export default function LoginScreen() {
   return (
     <ThemedView style={styles.container}>
       <ThemedText themeColor="textSecondary" style={styles.hint}>
-        Email
+        {t('common.email')}
       </ThemedText>
       <Input
         autoCapitalize="none"
@@ -44,7 +46,7 @@ export default function LoginScreen() {
       />
 
       <ThemedText themeColor="textSecondary" style={styles.hint}>
-        Mot de passe
+        {t('common.password')}
       </ThemedText>
       <Input
         secureTextEntry
@@ -54,11 +56,11 @@ export default function LoginScreen() {
       />
 
       <Button onPress={() => void handleSubmit()} loading={loading} disabled={!email || !password}>
-        Se connecter
+        {t('auth.sign_in')}
       </Button>
 
       <Button variant="ghost" onPress={() => router.replace('/auth/register')}>
-        Pas encore de compte ? S’inscrire
+        {t('auth.no_account')}
       </Button>
     </ThemedView>
   );

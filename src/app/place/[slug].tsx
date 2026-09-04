@@ -9,17 +9,13 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { placesApi } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 import { formatSlots, todaySummary, weekRows } from '@/lib/opening-hours';
 
 const TYPE_STYLE: Record<string, { emoji: string; color: ThemeColor }> = {
   restaurant: { emoji: '🍽️', color: 'terracotta' },
   mosque: { emoji: '🕌', color: 'primary' },
   activity: { emoji: '✨', color: 'gold' },
-};
-
-const CATEGORY_LABELS: Record<string, string> = {
-  touristique: 'Lieu touristique',
-  divertissement: 'Lieu de divertissement',
 };
 
 function openDirections(name: string, latitude: number, longitude: number) {
@@ -31,19 +27,6 @@ function openDirections(name: string, latitude: number, longitude: number) {
   });
   void Linking.openURL(url);
 }
-
-const TYPE_LABELS: Record<string, string> = {
-  restaurant: 'Restaurant',
-  mosque: 'Mosquée',
-  activity: 'Activité',
-};
-
-const HALAL_LABELS: Record<number, string> = {
-  1: 'Niveau 1 — Auto-déclaré',
-  2: 'Niveau 2 — Validé par la mosquée locale',
-  3: 'Niveau 3 — Certifié par un organisme agréé',
-  4: 'Niveau 4 — 100% Halal',
-};
 
 function Badge({ label, tone = 'default' }: { label: string; tone?: 'default' | 'destructive' }) {
   const theme = useTheme();
@@ -61,6 +44,7 @@ function Badge({ label, tone = 'default' }: { label: string; tone?: 'default' | 
 export default function PlaceDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const theme = useTheme();
+  const { t } = useI18n();
 
   const { data: place, isLoading } = useQuery({
     queryKey: ['place', slug],
@@ -89,14 +73,14 @@ export default function PlaceDetailScreen() {
           <ThemedView style={styles.badgeRow}>
             <Badge
               label={
-                (place.category && CATEGORY_LABELS[place.category]) ??
-                TYPE_LABELS[place.type] ??
+                (place.category && t(`place.category_${place.category}`)) ||
+                (place.type && t(`place.type_${place.type}`)) ||
                 place.type
               }
             />
-            {place.halal_level && <Badge label={HALAL_LABELS[place.halal_level]} />}
-            {place.prayer_room && <Badge label="Salle de prière" />}
-            {place.serves_alcohol && <Badge label="Sert de l'alcool" tone="destructive" />}
+            {place.halal_level && <Badge label={t(`place.halal_${place.halal_level}`)} />}
+            {place.prayer_room && <Badge label={t('place.prayer_room')} />}
+            {place.serves_alcohol && <Badge label={t('place.serves_alcohol')} tone="destructive" />}
           </ThemedView>
 
           <ThemedView style={styles.titleRow}>
@@ -114,14 +98,14 @@ export default function PlaceDetailScreen() {
           <Button
             variant="outline"
             onPress={() => openDirections(place.name, place.latitude!, place.longitude!)}>
-            Itinéraire
+            {t('place.directions')}
           </Button>
         </ThemedView>
       )}
 
       {place.description && (
         <ThemedView style={styles.section}>
-          <ThemedText type="smallBold">À propos</ThemedText>
+          <ThemedText type="smallBold">{t('place.about')}</ThemedText>
           <ThemedText themeColor="textSecondary" style={styles.description}>
             {place.description}
           </ThemedText>
@@ -130,7 +114,7 @@ export default function PlaceDetailScreen() {
 
       {place.opening_hours && (
         <ThemedView style={styles.section}>
-          <ThemedText type="smallBold">Horaires</ThemedText>
+          <ThemedText type="smallBold">{t('place.hours')}</ThemedText>
           <ThemedText themeColor="textSecondary">
             {todaySummary(place.opening_hours)}
           </ThemedText>
@@ -147,11 +131,11 @@ export default function PlaceDetailScreen() {
 
       <ThemedView style={styles.detailsGrid}>
         <ThemedView style={styles.detailItem}>
-          <ThemedText type="smallBold">Arrondissement</ThemedText>
+          <ThemedText type="smallBold">{t('place.arrondissement')}</ThemedText>
           <ThemedText themeColor="textSecondary">{place.arrondissement}e</ThemedText>
         </ThemedView>
         <ThemedView style={styles.detailItem}>
-          <ThemedText type="smallBold">Ville</ThemedText>
+          <ThemedText type="smallBold">{t('place.city')}</ThemedText>
           <ThemedText themeColor="textSecondary">{place.city}</ThemedText>
         </ThemedView>
       </ThemedView>

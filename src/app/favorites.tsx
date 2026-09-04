@@ -8,9 +8,11 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { favoritesApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 export default function FavoritesScreen() {
   const { accessToken } = useAuth();
+  const { t } = useI18n();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['favorites'],
@@ -27,7 +29,7 @@ export default function FavoritesScreen() {
   }
 
   if (isError) {
-    return <ErrorState message="Impossible de charger vos favoris." onRetry={() => void refetch()} />;
+    return <ErrorState message={t('favorites.load_error')} onRetry={() => void refetch()} />;
   }
 
   return (
@@ -39,7 +41,7 @@ export default function FavoritesScreen() {
       ListEmptyComponent={
         <ThemedView style={styles.centered}>
           <ThemedText themeColor="textSecondary" style={styles.centerText}>
-            Aucun favori pour l&apos;instant. Ajoutez des lieux depuis leur fiche.
+            {t('favorites.empty')}
           </ThemedText>
         </ThemedView>
       }

@@ -1,0 +1,38 @@
+{
+  "cli": {
+    "version": ">= 23.2.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:3000",
+        "ANDROID_GOOGLE_MAPS_API_KEY": "AIzaSyBKT-Q1q8WiYWt6_bSiOCK5fRuPXCsAGLs"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:3000",
+        "ANDROID_GOOGLE_MAPS_API_KEY": "AIzaSyBKT-Q1q8WiYWt6_bSiOCK5fRuPXCsAGLs"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "ANDROID_GOOGLE_MAPS_API_KEY": "AIzaSyBKT-Q1q8WiYWt6_bSiOCK5fRuPXCsAGLs"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

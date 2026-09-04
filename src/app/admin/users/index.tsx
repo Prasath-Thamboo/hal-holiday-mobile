@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { usersApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import type { AdminUserAccount, UserRole } from '@/lib/types';
 
 function UserRow({
@@ -25,6 +26,7 @@ function UserRow({
   onToggleStatus: (account: AdminUserAccount, isActive: boolean) => void;
 }) {
   const theme = useTheme();
+  const { t } = useI18n();
   const isSelf = account.id === currentUserId;
 
   return (
@@ -32,20 +34,20 @@ function UserRow({
       <ThemedView style={styles.rowInfo}>
         <ThemedText type="smallBold">{account.email}</ThemedText>
         <ThemedText themeColor="textSecondary" type="small">
-          {account.role === 'admin' ? 'Administrateur' : 'Utilisateur'}
-          {!account.isActive ? ' · Désactivé' : ''}
+          {account.role === 'admin' ? t('admin.role_admin') : t('admin.role_user')}
+          {!account.isActive ? ` · ${t('admin.disabled')}` : ''}
         </ThemedText>
       </ThemedView>
 
       {isSelf ? (
         <ThemedText themeColor="textSecondary" type="small">
-          Vous
+          {t('admin.you')}
         </ThemedText>
       ) : (
         <ThemedView style={styles.rowActions}>
           <Pressable onPress={() => onToggleRole(account)} hitSlop={8}>
             <ThemedText type="small" style={{ color: theme.primary }}>
-              {account.role === 'admin' ? 'Rétrograder' : 'Promouvoir'}
+              {account.role === 'admin' ? t('admin.demote') : t('admin.promote')}
             </ThemedText>
           </Pressable>
           <Switch
@@ -62,6 +64,7 @@ function UserRow({
 
 function CreateUserForm({ onCreated }: { onCreated: () => void }) {
   const theme = useTheme();
+  const { t } = useI18n();
   const { accessToken } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,18 +83,18 @@ function CreateUserForm({ onCreated }: { onCreated: () => void }) {
 
   return (
     <ThemedView style={styles.createForm}>
-      <ThemedText type="smallBold">Nouvel utilisateur</ThemedText>
+      <ThemedText type="smallBold">{t('admin.user_new')}</ThemedText>
       <Input
         value={email}
         onChangeText={setEmail}
-        placeholder="email@exemple.fr"
+        placeholder={t('admin.user_email_ph')}
         autoCapitalize="none"
         keyboardType="email-address"
       />
       <Input
         value={password}
         onChangeText={setPassword}
-        placeholder="Mot de passe (8 caractères min.)"
+        placeholder={t('admin.user_pw_ph')}
         secureTextEntry
       />
       {error ? (
@@ -103,7 +106,7 @@ function CreateUserForm({ onCreated }: { onCreated: () => void }) {
         variant="outline"
         loading={createMutation.isPending}
         onPress={() => void createMutation.mutate()}>
-        Créer
+        {t('admin.create')}
       </Button>
     </ThemedView>
   );
@@ -112,6 +115,7 @@ function CreateUserForm({ onCreated }: { onCreated: () => void }) {
 export default function AdminUsersScreen() {
   const { accessToken, user: currentUser } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-users'],
@@ -134,11 +138,14 @@ export default function AdminUsersScreen() {
   function handleToggleRole(account: AdminUserAccount) {
     const nextRole: UserRole = account.role === 'admin' ? 'user' : 'admin';
     Alert.alert(
-      nextRole === 'admin' ? 'Promouvoir en administrateur ?' : 'Rétrograder en utilisateur ?',
+      nextRole === 'admin' ? t('admin.promote_title') : t('admin.demote_title'),
       account.email,
       [
-        { text: 'Annuler', style: 'cancel' },
-        { text: 'Confirmer', onPress: () => roleMutation.mutate({ id: account.id, role: nextRole }) },
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('admin.confirm'),
+          onPress: () => roleMutation.mutate({ id: account.id, role: nextRole }),
+        },
       ],
     );
   }
@@ -150,7 +157,7 @@ export default function AdminUsersScreen() {
       {isLoading ? (
         <ActivityIndicator style={styles.spinner} />
       ) : isError ? (
-        <ErrorState message="Impossible de charger les utilisateurs." onRetry={() => void refetch()} />
+        <ErrorState message={t('admin.users_load_error')} onRetry={() => void refetch()} />
       ) : (
         <FlatList
           data={data}

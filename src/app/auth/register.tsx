@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { ApiError } from '@/lib/types';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
   const router = useRouter();
   const theme = useTheme();
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -26,8 +28,8 @@ export default function RegisterScreen() {
       await register(email, password, acceptedTerms);
       router.back();
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'Une erreur est survenue.';
-      Alert.alert('Inscription impossible', msg);
+      const msg = err instanceof ApiError ? err.message : t('common.generic_error');
+      Alert.alert(t('auth.register_failed'), msg);
     } finally {
       setLoading(false);
     }
@@ -36,7 +38,7 @@ export default function RegisterScreen() {
   return (
     <ThemedView style={styles.container}>
       <ThemedText themeColor="textSecondary" style={styles.hint}>
-        Email
+        {t('common.email')}
       </ThemedText>
       <Input
         autoCapitalize="none"
@@ -47,7 +49,7 @@ export default function RegisterScreen() {
       />
 
       <ThemedText themeColor="textSecondary" style={styles.hint}>
-        Mot de passe
+        {t('common.password')}
       </ThemedText>
       <Input
         secureTextEntry
@@ -56,7 +58,7 @@ export default function RegisterScreen() {
         onChangeText={setPassword}
       />
       <ThemedText type="small" themeColor="textSecondary">
-        8 caractères minimum
+        {t('auth.min_password')}
       </ThemedText>
 
       <Pressable style={styles.consentRow} onPress={() => setAcceptedTerms((v) => !v)}>
@@ -71,15 +73,15 @@ export default function RegisterScreen() {
           ) : null}
         </ThemedView>
         <ThemedText type="small" themeColor="textSecondary" style={styles.consentText}>
-          J&apos;accepte les{' '}
+          {t('auth.consent_prefix')}
           <ThemedText type="small" themeColor="primary" onPress={() => router.push('/legal/terms')}>
-            conditions d&apos;utilisation
-          </ThemedText>{' '}
-          et la{' '}
-          <ThemedText type="small" themeColor="primary" onPress={() => router.push('/legal/privacy')}>
-            politique de confidentialité
+            {t('auth.consent_terms')}
           </ThemedText>
-          .
+          {t('auth.consent_and')}
+          <ThemedText type="small" themeColor="primary" onPress={() => router.push('/legal/privacy')}>
+            {t('auth.consent_privacy')}
+          </ThemedText>
+          {t('auth.consent_suffix')}
         </ThemedText>
       </Pressable>
 
@@ -87,11 +89,11 @@ export default function RegisterScreen() {
         onPress={() => void handleSubmit()}
         loading={loading}
         disabled={!email || password.length < 8 || !acceptedTerms}>
-        Créer mon compte
+        {t('auth.create_my_account')}
       </Button>
 
       <Button variant="ghost" onPress={() => router.replace('/auth/login')}>
-        Déjà un compte ? Se connecter
+        {t('auth.have_account')}
       </Button>
     </ThemedView>
   );

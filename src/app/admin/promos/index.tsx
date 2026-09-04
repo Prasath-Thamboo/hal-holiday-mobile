@@ -10,6 +10,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { promotionsApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { ApiError, type Promotion } from '@/lib/types';
 
 export default function AdminPromosScreen() {
@@ -17,6 +18,7 @@ export default function AdminPromosScreen() {
   const router = useRouter();
   const theme = useTheme();
   const qc = useQueryClient();
+  const { t } = useI18n();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-promotions'],
@@ -33,24 +35,24 @@ export default function AdminPromosScreen() {
     mutationFn: (id: string) => promotionsApi.remove(id, accessToken!),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin-promotions'] }),
     onError: (err) =>
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Erreur'),
+      Alert.alert(t('common.error'), err instanceof ApiError ? err.message : t('common.error')),
   });
 
   function confirmDelete(promo: Promotion) {
-    Alert.alert('Supprimer', `Supprimer « ${promo.title} » ?`, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: () => remove.mutate(promo.id) },
+    Alert.alert(t('admin.delete_promo_title'), t('admin.delete_promo_msg', { title: promo.title }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('admin.delete'), style: 'destructive', onPress: () => remove.mutate(promo.id) },
     ]);
   }
 
   return (
     <ThemedView style={styles.container}>
-      <Button onPress={() => router.push('/admin/promos/new')}>Nouvelle promo</Button>
+      <Button onPress={() => router.push('/admin/promos/new')}>{t('admin.promo_new')}</Button>
 
       {isLoading ? (
         <ActivityIndicator style={styles.spinner} />
       ) : isError ? (
-        <ErrorState message="Impossible de charger les promos." onRetry={() => void refetch()} />
+        <ErrorState message={t('admin.promos_load_error')} onRetry={() => void refetch()} />
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
           {data?.data.map((promo) => (
@@ -78,7 +80,7 @@ export default function AdminPromosScreen() {
           ))}
           {data?.data.length === 0 ? (
             <ThemedText themeColor="textSecondary" style={styles.empty}>
-              Aucune promotion.
+              {t('admin.promos_empty')}
             </ThemedText>
           ) : null}
         </ScrollView>

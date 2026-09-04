@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { adminPlacesApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import type { CreatePlaceInput } from '@/lib/types';
 
 export default function EditPlaceScreen() {
@@ -15,6 +16,7 @@ export default function EditPlaceScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const { data: place, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-place', id],
@@ -40,14 +42,14 @@ export default function EditPlaceScreen() {
   if (isError || !place) {
     return (
       <ThemedView style={styles.centered}>
-        <ErrorState message="Impossible de charger ce lieu." onRetry={() => void refetch()} />
+        <ErrorState message={t('admin.place_load_error')} onRetry={() => void refetch()} />
       </ThemedView>
     );
   }
 
   return (
     <ThemedView style={{ flex: 1 }}>
-      <PlaceForm initialValue={place} submitLabel="Enregistrer" onSubmit={handleSubmit} />
+      <PlaceForm initialValue={place} submitLabel={t('common.save')} onSubmit={handleSubmit} />
     </ThemedView>
   );
 }

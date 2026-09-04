@@ -10,6 +10,7 @@ import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { adminPlacesApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 function StatCard({ label, value, color }: { label: string; value: number; color?: ThemeColor }) {
   const theme = useTheme();
@@ -26,6 +27,7 @@ function StatCard({ label, value, color }: { label: string; value: number; color
 export default function AdminHomeScreen() {
   const { accessToken } = useAuth();
   const router = useRouter();
+  const { t } = useI18n();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['admin-stats'],
@@ -38,22 +40,22 @@ export default function AdminHomeScreen() {
       {isLoading ? (
         <ActivityIndicator style={styles.spinner} />
       ) : isError ? (
-        <ErrorState message="Impossible de charger les statistiques." onRetry={() => void refetch()} />
+        <ErrorState message={t('admin.stats_error')} onRetry={() => void refetch()} />
       ) : (
         <ThemedView style={styles.statsRow}>
-          <StatCard label="Lieux publiés" value={data!.published} color="primary" />
-          <StatCard label="Brouillons" value={data!.drafts} color="terracotta" />
-          <StatCard label="Total" value={data!.total} />
+          <StatCard label={t('admin.stat_published')} value={data!.published} color="primary" />
+          <StatCard label={t('admin.stat_drafts')} value={data!.drafts} color="terracotta" />
+          <StatCard label={t('admin.stat_total')} value={data!.total} />
         </ThemedView>
       )}
 
       <ThemedView style={styles.menu}>
-        <Button onPress={() => router.push('/admin/places')}>Gérer les lieux</Button>
+        <Button onPress={() => router.push('/admin/places')}>{t('admin.manage_places')}</Button>
         <Button variant="outline" onPress={() => router.push('/admin/promos')}>
-          Gérer les promotions
+          {t('admin.manage_promos')}
         </Button>
         <Button variant="outline" onPress={() => router.push('/admin/users')}>
-          Gérer les utilisateurs
+          {t('admin.manage_users')}
         </Button>
       </ThemedView>
     </ThemedView>

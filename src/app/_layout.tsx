@@ -6,7 +6,7 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors } from '@/constants/theme';
 import { AuthProvider } from '@/lib/auth-context';
-import { I18nProvider } from '@/lib/i18n';
+import { I18nProvider, useI18n } from '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,6 +38,34 @@ const AppDarkTheme = {
   },
 };
 
+function RootStack() {
+  const { t } = useI18n();
+  return (
+    <>
+      <AnimatedSplashOverlay />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="place/[slug]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="sejour/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="promos/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="favorites" options={{ headerShown: true, title: t('favorites.title') }} />
+        <Stack.Screen name="account/index" options={{ headerShown: true, title: t('account.title') }} />
+        <Stack.Screen name="legal/privacy" options={{ headerShown: true, title: t('legal.privacy_nav') }} />
+        <Stack.Screen name="legal/terms" options={{ headerShown: true, title: t('legal.terms_nav') }} />
+        <Stack.Screen name="admin" />
+        <Stack.Screen
+          name="auth/login"
+          options={{ headerShown: true, title: t('auth.login_title'), presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="auth/register"
+          options={{ headerShown: true, title: t('auth.register_title'), presentation: 'modal' }}
+        />
+      </Stack>
+    </>
+  );
+}
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
@@ -45,26 +73,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <I18nProvider>
-            <AnimatedSplashOverlay />
-            <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="place/[slug]" options={{ headerShown: true, title: '' }} />
-            <Stack.Screen name="sejour/[id]" options={{ headerShown: true, title: '' }} />
-            <Stack.Screen name="promos/[id]" options={{ headerShown: true, title: '' }} />
-            <Stack.Screen name="favorites" options={{ headerShown: true, title: 'Mes favoris' }} />
-            <Stack.Screen name="account/index" options={{ headerShown: true, title: 'Mon compte' }} />
-            <Stack.Screen name="legal/privacy" options={{ headerShown: true, title: 'Confidentialité' }} />
-            <Stack.Screen name="legal/terms" options={{ headerShown: true, title: "Conditions d'utilisation" }} />
-            <Stack.Screen name="admin" />
-            <Stack.Screen
-              name="auth/login"
-              options={{ headerShown: true, title: 'Connexion', presentation: 'modal' }}
-            />
-            <Stack.Screen
-              name="auth/register"
-              options={{ headerShown: true, title: 'Inscription', presentation: 'modal' }}
-            />
-            </Stack>
+            <RootStack />
           </I18nProvider>
         </AuthProvider>
       </QueryClientProvider>

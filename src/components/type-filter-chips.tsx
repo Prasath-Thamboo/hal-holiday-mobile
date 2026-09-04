@@ -4,12 +4,13 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing, type ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/lib/i18n';
 import type { PlaceType } from '@/lib/types';
 
-const TYPE_OPTIONS: { value: PlaceType; label: string; emoji: string; color: ThemeColor }[] = [
-  { value: 'restaurant', label: 'Restaurants', emoji: '🍽️', color: 'terracotta' },
-  { value: 'mosque', label: 'Mosquées', emoji: '🕌', color: 'primary' },
-  { value: 'activity', label: 'Activités', emoji: '✨', color: 'gold' },
+const TYPE_OPTIONS: { value: PlaceType; labelKey: string; emoji: string; color: ThemeColor }[] = [
+  { value: 'restaurant', labelKey: 'carte.type_restaurants', emoji: '🍽️', color: 'terracotta' },
+  { value: 'mosque', labelKey: 'carte.type_mosques', emoji: '🕌', color: 'primary' },
+  { value: 'activity', labelKey: 'carte.type_activities', emoji: '✨', color: 'gold' },
 ];
 
 interface Props {
@@ -19,10 +20,11 @@ interface Props {
 
 export function TypeFilterChips({ selected, onToggle }: Props) {
   const theme = useTheme();
+  const { t } = useI18n();
 
   return (
     <ThemedView style={styles.row}>
-      {TYPE_OPTIONS.map(({ value, label, emoji, color }) => {
+      {TYPE_OPTIONS.map(({ value, labelKey, emoji, color }) => {
         const active = selected.includes(value);
         const tint = theme[color];
         return (
@@ -33,7 +35,7 @@ export function TypeFilterChips({ selected, onToggle }: Props) {
                 { borderColor: active ? tint : theme.border, backgroundColor: active ? tint : theme.backgroundElement },
               ]}>
               <ThemedText type="small" style={{ color: active ? theme.onPrimary : theme.text }}>
-                {emoji} {label}
+                {emoji} {t(labelKey)}
               </ThemedText>
             </ThemedView>
           </Pressable>

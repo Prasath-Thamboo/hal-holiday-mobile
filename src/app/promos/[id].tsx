@@ -32,7 +32,7 @@ export default function PromoDetailScreen() {
     );
   }
   if (isError || !promo) {
-    return <ErrorState message="Promotion introuvable." onRetry={() => void refetch()} />;
+    return <ErrorState message={t('promos.not_found')} onRetry={() => void refetch()} />;
   }
 
   const fmt = new Intl.DateTimeFormat(locale, {

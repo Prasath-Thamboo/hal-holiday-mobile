@@ -14,22 +14,18 @@ import { useI18n } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n/dictionaries';
 import { ApiError, type NotificationPreferences } from '@/lib/types';
 
-const HALAL_LABELS: Record<number, string> = {
-  1: 'Déclaratif',
-  2: 'Validé mosquée',
-  3: 'Certifié organisme',
-  4: '100% Halal',
-};
+type Translate = (key: string, params?: Record<string, string | number>) => string;
 
 export default function AccountScreen() {
   const { user, accessToken, refreshUser, logout } = useAuth();
   const router = useRouter();
+  const { t } = useI18n();
 
   if (!user || !accessToken) return null;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Section title="Préférences">
+      <Section title={t('account.section_preferences')}>
         <PreferencesForm
           token={accessToken}
           language={user.language}
@@ -39,32 +35,32 @@ export default function AccountScreen() {
         />
       </Section>
 
-      <Section title="Adresse email">
+      <Section title={t('account.section_email')}>
         <EmailForm token={accessToken} currentEmail={user.email} onSaved={() => void refreshUser()} />
       </Section>
 
-      <Section title="Mot de passe">
+      <Section title={t('account.section_password')}>
         <PasswordForm token={accessToken} />
       </Section>
 
-      <Section title="Téléphone">
+      <Section title={t('account.section_phone')}>
         <PhoneForm token={accessToken} currentPhone={user.phoneNumber} onSaved={() => void refreshUser()} />
       </Section>
 
-      <Section title="Mes données (RGPD)">
+      <Section title={t('account.section_gdpr')}>
         <RgpdExport token={accessToken} />
       </Section>
 
-      <Section title="Supprimer mon compte" danger>
+      <Section title={t('account.section_delete')} danger>
         <DeleteAccount token={accessToken} onDeleted={() => void logout()} />
       </Section>
 
       <ThemedView style={styles.legalLinks}>
         <ThemedText type="link" themeColor="primary" onPress={() => router.push('/legal/privacy')}>
-          Politique de confidentialité
+          {t('legal.privacy_title')}
         </ThemedText>
         <ThemedText type="link" themeColor="primary" onPress={() => router.push('/legal/terms')}>
-          Conditions d&apos;utilisation
+          {t('legal.terms_title')}
         </ThemedText>
       </ThemedView>
     </ScrollView>
@@ -81,6 +77,10 @@ function Section({ title, danger, children }: { title: string; danger?: boolean;
       {children}
     </ThemedView>
   );
+}
+
+function alertError(t: Translate, err: unknown) {
+  Alert.alert(t('common.error'), err instanceof ApiError ? err.message : t('common.generic_error'));
 }
 
 // ── Préférences ────────────────────────────────────────────────────────────
@@ -115,7 +115,7 @@ function PreferencesForm({
       await usersMeApi.updatePreferences(partial, token);
       onSaved();
     } catch (err) {
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+      alertError(t, err);
     } finally {
       setSaving(false);
     }
@@ -166,14 +166,14 @@ function PreferencesForm({
               halal === level && { backgroundColor: theme.primary, borderColor: theme.primary },
             ]}>
             <ThemedText type="small" style={{ color: halal === level ? theme.onPrimary : theme.text }}>
-              {level} · {HALAL_LABELS[level]}
+              {level} · {t(`account.halal_${level}`)}
             </ThemedText>
           </Pressable>
         ))}
       </ThemedView>
 
       <ThemedView style={styles.notifRow}>
-        <ThemedText type="small">Nouvelles promos</ThemedText>
+        <ThemedText type="small">{t('account.notif_promos')}</ThemedText>
         <Switch
           value={notifs.promos}
           disabled={saving}
@@ -184,7 +184,7 @@ function PreferencesForm({
         />
       </ThemedView>
       <ThemedView style={styles.notifRow}>
-        <ThemedText type="small">Rappels de planning</ThemedText>
+        <ThemedText type="small">{t('account.notif_planning')}</ThemedText>
         <Switch
           value={notifs.planning_reminders}
           disabled={saving}
@@ -195,7 +195,7 @@ function PreferencesForm({
         />
       </ThemedView>
       <ThemedView style={styles.notifRow}>
-        <ThemedText type="small">Horaires de prière</ThemedText>
+        <ThemedText type="small">{t('account.notif_prayer')}</ThemedText>
         <Switch
           value={notifs.prayer_times}
           disabled={saving}
@@ -212,6 +212,7 @@ function PreferencesForm({
 // ── Email ─────────────────────────────────────────────────────────────────
 
 function EmailForm({ token, currentEmail, onSaved }: { token: string; currentEmail: string; onSaved: () => void }) {
+  const { t } = useI18n();
   const [newEmail, setNewEmail] = useState(currentEmail);
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -222,9 +223,9 @@ function EmailForm({ token, currentEmail, onSaved }: { token: string; currentEma
       await usersMeApi.updateEmail(newEmail, password, token);
       setPassword('');
       onSaved();
-      Alert.alert('Email mis à jour');
+      Alert.alert(t('account.email_updated'));
     } catch (err) {
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+      alertError(t, err);
     } finally {
       setLoading(false);
     }
@@ -234,13 +235,13 @@ function EmailForm({ token, currentEmail, onSaved }: { token: string; currentEma
     <ThemedView style={styles.formGap}>
       <Input autoCapitalize="none" keyboardType="email-address" value={newEmail} onChangeText={setNewEmail} />
       <Input
-        placeholder="Mot de passe actuel"
+        placeholder={t('account.current_password')}
         secureTextEntry
         value={password}
         onChangeText={setPassword}
       />
       <Button onPress={() => void submit()} loading={loading} disabled={!newEmail || !password}>
-        Mettre à jour l&apos;email
+        {t('account.update_email')}
       </Button>
     </ThemedView>
   );
@@ -249,13 +250,14 @@ function EmailForm({ token, currentEmail, onSaved }: { token: string; currentEma
 // ── Mot de passe ──────────────────────────────────────────────────────────
 
 function PasswordForm({ token }: { token: string }) {
+  const { t } = useI18n();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function submit() {
     if (newPassword.length < 8) {
-      Alert.alert('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+      Alert.alert(t('account.password_min'));
       return;
     }
     setLoading(true);
@@ -263,9 +265,9 @@ function PasswordForm({ token }: { token: string }) {
       await usersMeApi.updatePassword(currentPassword, newPassword, token);
       setCurrentPassword('');
       setNewPassword('');
-      Alert.alert('Mot de passe mis à jour');
+      Alert.alert(t('account.password_updated'));
     } catch (err) {
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+      alertError(t, err);
     } finally {
       setLoading(false);
     }
@@ -273,10 +275,10 @@ function PasswordForm({ token }: { token: string }) {
 
   return (
     <ThemedView style={styles.formGap}>
-      <Input placeholder="Mot de passe actuel" secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} />
-      <Input placeholder="Nouveau mot de passe" secureTextEntry value={newPassword} onChangeText={setNewPassword} />
+      <Input placeholder={t('account.current_password')} secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} />
+      <Input placeholder={t('account.new_password')} secureTextEntry value={newPassword} onChangeText={setNewPassword} />
       <Button onPress={() => void submit()} loading={loading} disabled={!currentPassword || newPassword.length < 8}>
-        Changer le mot de passe
+        {t('account.change_password')}
       </Button>
     </ThemedView>
   );
@@ -293,6 +295,7 @@ function PhoneForm({
   currentPhone: string | null;
   onSaved: () => void;
 }) {
+  const { t } = useI18n();
   const [phone, setPhone] = useState(currentPhone ?? '');
   const [loading, setLoading] = useState(false);
 
@@ -301,9 +304,9 @@ function PhoneForm({
     try {
       await usersMeApi.updatePhone(phone.trim() === '' ? null : phone.trim(), token);
       onSaved();
-      Alert.alert('Téléphone mis à jour');
+      Alert.alert(t('account.phone_updated'));
     } catch (err) {
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+      alertError(t, err);
     } finally {
       setLoading(false);
     }
@@ -313,7 +316,7 @@ function PhoneForm({
     <ThemedView style={styles.formGap}>
       <Input placeholder="+33612345678" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
       <Button onPress={() => void submit()} loading={loading}>
-        Enregistrer
+        {t('common.save')}
       </Button>
     </ThemedView>
   );
@@ -322,6 +325,7 @@ function PhoneForm({
 // ── RGPD : export ─────────────────────────────────────────────────────────
 
 function RgpdExport({ token }: { token: string }) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
 
   async function handleExport() {
@@ -329,11 +333,11 @@ function RgpdExport({ token }: { token: string }) {
     try {
       const data = await usersMeApi.exportData(token);
       await Share.share({
-        title: 'Mes données Hal Holiday',
+        title: t('account.gdpr_share_title'),
         message: JSON.stringify(data, null, 2),
       });
     } catch (err) {
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+      alertError(t, err);
     } finally {
       setLoading(false);
     }
@@ -342,10 +346,10 @@ function RgpdExport({ token }: { token: string }) {
   return (
     <ThemedView style={styles.formGap}>
       <ThemedText type="small" themeColor="textSecondary">
-        Téléchargez une copie de vos données personnelles (droit à la portabilité, art. 20 RGPD).
+        {t('account.gdpr_hint')}
       </ThemedText>
       <Button variant="outline" onPress={() => void handleExport()} loading={loading}>
-        Télécharger mes données
+        {t('account.gdpr_download')}
       </Button>
     </ThemedView>
   );
@@ -354,6 +358,7 @@ function RgpdExport({ token }: { token: string }) {
 // ── Suppression ───────────────────────────────────────────────────────────
 
 function DeleteAccount({ token, onDeleted }: { token: string; onDeleted: () => void }) {
+  const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -364,7 +369,7 @@ function DeleteAccount({ token, onDeleted }: { token: string; onDeleted: () => v
       await usersMeApi.deleteAccount(password, token);
       onDeleted();
     } catch (err) {
-      Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+      alertError(t, err);
       setLoading(false);
     }
   }
@@ -372,21 +377,20 @@ function DeleteAccount({ token, onDeleted }: { token: string; onDeleted: () => v
   return (
     <ThemedView style={styles.formGap}>
       <ThemedText type="small" themeColor="textSecondary">
-        Action définitive : votre compte, vos favoris et toutes vos données associées seront
-        supprimés immédiatement et irrévocablement.
+        {t('account.delete_hint')}
       </ThemedText>
       {!confirming ? (
         <Button variant="destructive" onPress={() => setConfirming(true)}>
-          Supprimer mon compte
+          {t('account.delete_cta')}
         </Button>
       ) : (
         <>
-          <Input placeholder="Confirmez avec votre mot de passe" secureTextEntry value={password} onChangeText={setPassword} />
+          <Input placeholder={t('account.delete_confirm_placeholder')} secureTextEntry value={password} onChangeText={setPassword} />
           <Button variant="destructive" onPress={() => void submit()} loading={loading} disabled={!password}>
-            Confirmer la suppression définitive
+            {t('account.delete_confirm_cta')}
           </Button>
           <Button variant="ghost" onPress={() => setConfirming(false)}>
-            Annuler
+            {t('common.cancel')}
           </Button>
         </>
       )}

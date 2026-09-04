@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { adminPlacesApi } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 import type { CreatePromotionInput, Promotion } from '@/lib/types';
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
 
 export function PromotionForm({ initialValue, submitLabel, onSubmit }: Props) {
   const theme = useTheme();
+  const { t } = useI18n();
   const [placeId, setPlaceId] = useState(initialValue?.placeId ?? '');
   const [placeQuery, setPlaceQuery] = useState('');
   const [title, setTitle] = useState(initialValue?.title ?? '');
@@ -43,10 +45,10 @@ export function PromotionForm({ initialValue, submitLabel, onSubmit }: Props) {
 
   async function handleSubmit() {
     setError(null);
-    if (!placeId) return setError('Choisir un lieu partenaire.');
-    if (!title.trim()) return setError('Le titre est obligatoire.');
+    if (!placeId) return setError(t('admin.p_err_pick_place'));
+    if (!title.trim()) return setError(t('admin.p_err_title'));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
-      return setError('Dates au format YYYY-MM-DD.');
+      return setError(t('admin.p_err_dates'));
     }
     setSubmitting(true);
     try {
@@ -61,7 +63,7 @@ export function PromotionForm({ initialValue, submitLabel, onSubmit }: Props) {
         active,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue.');
+      setError(err instanceof Error ? err.message : t('common.generic_error'));
     } finally {
       setSubmitting(false);
     }
@@ -69,16 +71,16 @@ export function PromotionForm({ initialValue, submitLabel, onSubmit }: Props) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <ThemedText type="smallBold">Lieu partenaire</ThemedText>
+      <ThemedText type="smallBold">{t('admin.p_partner_place')}</ThemedText>
       {placeId ? (
         <ThemedText type="small" themeColor="textSecondary">
-          Sélectionné : {selectedName || placeId}
+          {t('admin.p_selected', { name: selectedName || placeId })}
         </ThemedText>
       ) : null}
       <Input
         value={placeQuery}
         onChangeText={setPlaceQuery}
-        placeholder="Rechercher un lieu…"
+        placeholder={t('admin.p_search_place_ph')}
         autoCapitalize="none"
       />
       {places?.data.map((p) => (
@@ -96,42 +98,42 @@ export function PromotionForm({ initialValue, submitLabel, onSubmit }: Props) {
       ))}
 
       <ThemedText type="smallBold" style={styles.spaced}>
-        Titre
+        {t('admin.p_title')}
       </ThemedText>
       <Input value={title} onChangeText={setTitle} placeholder="-20% le midi" />
 
       <ThemedText type="smallBold" style={styles.spaced}>
-        Description
+        {t('admin.p_description')}
       </ThemedText>
       <Input
         value={description}
         onChangeText={setDescription}
-        placeholder="Conditions…"
+        placeholder="…"
         multiline
         style={styles.multiline}
       />
 
       <ThemedText type="smallBold" style={styles.spaced}>
-        URL de l’image (https://…)
+        {t('admin.p_image')}
       </ThemedText>
       <Input value={imageUrl} onChangeText={setImageUrl} autoCapitalize="none" />
 
       <ThemedText type="smallBold" style={styles.spaced}>
-        Début (YYYY-MM-DD)
+        {t('admin.p_start')}
       </ThemedText>
       <Input value={startDate} onChangeText={setStartDate} autoCapitalize="none" placeholder="2026-05-01" />
       <ThemedText type="smallBold" style={styles.spaced}>
-        Fin (YYYY-MM-DD)
+        {t('admin.p_end')}
       </ThemedText>
       <Input value={endDate} onChangeText={setEndDate} autoCapitalize="none" placeholder="2026-06-30" />
 
       <ThemedText type="smallBold" style={styles.spaced}>
-        Code promo
+        {t('admin.p_code')}
       </ThemedText>
       <Input value={code} onChangeText={setCode} autoCapitalize="characters" />
 
       <ThemedView style={styles.switchRow}>
-        <ThemedText type="smallBold">Active</ThemedText>
+        <ThemedText type="smallBold">{t('admin.p_active')}</ThemedText>
         <Switch
           value={active}
           onValueChange={setActive}

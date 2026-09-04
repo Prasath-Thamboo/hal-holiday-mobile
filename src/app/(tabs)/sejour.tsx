@@ -52,7 +52,7 @@ export default function SejourScreen() {
       setTitle('');
       router.push({ pathname: '/sejour/[id]', params: { id: trip.id } });
     },
-    onError: (err) => setError(err instanceof ApiError ? err.message : 'Erreur'),
+    onError: (err) => setError(err instanceof ApiError ? err.message : t('common.error')),
   });
 
   if (isLoading) return null;
@@ -65,7 +65,7 @@ export default function SejourScreen() {
         <ThemedText themeColor="textSecondary" style={styles.centerText}>
           {t('planning.sign_in')}
         </ThemedText>
-        <Button onPress={() => router.push('/auth/login')}>{t('planning.title')}</Button>
+        <Button onPress={() => router.push('/auth/login')}>{t('planning.sign_in_cta')}</Button>
       </ThemedView>
     );
   }
@@ -87,7 +87,11 @@ export default function SejourScreen() {
       {showForm ? (
         <ThemedView type="backgroundElement" style={styles.formCard}>
           <ThemedText type="smallBold">{t('planning.trip_title')}</ThemedText>
-          <Input value={title} onChangeText={setTitle} placeholder="Week-end à Paris" />
+          <Input
+            value={title}
+            onChangeText={setTitle}
+            placeholder={t('planning.trip_title_placeholder')}
+          />
 
           <ThemedText type="smallBold">{t('planning.start_date')}</ThemedText>
           <Input
@@ -133,7 +137,7 @@ export default function SejourScreen() {
       {loadingTrips ? (
         <ActivityIndicator style={styles.spinner} />
       ) : isError ? (
-        <ErrorState message="Impossible de charger les séjours." onRetry={() => void refetch()} />
+        <ErrorState message={t('planning.trips_load_error')} onRetry={() => void refetch()} />
       ) : trips && trips.length === 0 && !showForm ? (
         <ThemedText themeColor="textSecondary" style={styles.centerText}>
           {t('planning.no_trips')}

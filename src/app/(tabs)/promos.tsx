@@ -79,7 +79,7 @@ export default function PromosScreen() {
       {isLoading ? (
         <ActivityIndicator style={styles.spinner} />
       ) : isError ? (
-        <ErrorState message="Impossible de charger les promos." onRetry={() => void refetch()} />
+        <ErrorState message={t('promos.load_error')} onRetry={() => void refetch()} />
       ) : (
         <FlatList
           data={promos}

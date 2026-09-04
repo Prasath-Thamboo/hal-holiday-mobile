@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet } from 'react-native';
 
+import { DraggableList } from '@/components/draggable-list';
 import { ErrorState } from '@/components/error-state';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -13,7 +14,12 @@ import { useTheme } from '@/hooks/use-theme';
 import { favoritesApi, placesApi, tripsApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
-import { formatDateRange, formatDayLabel, SLOT_I18N_KEY } from '@/lib/trip';
+import {
+  findTimeConflicts,
+  formatDateRange,
+  formatDayLabel,
+  SLOT_I18N_KEY,
+} from '@/lib/trip';
 import {
   ApiError,
   TRIP_SLOTS,
@@ -67,7 +73,10 @@ export default function TripDetailScreen() {
   });
 
   function alertErr(err: unknown) {
-    Alert.alert('Erreur', err instanceof ApiError ? err.message : 'Une erreur est survenue.');
+    Alert.alert(
+      t('common.error'),
+      err instanceof ApiError ? err.message : t('common.generic_error'),
+    );
   }
 
   if (isLoading) {
@@ -78,7 +87,7 @@ export default function TripDetailScreen() {
     );
   }
   if (isError || !data) {
-    return <ErrorState message="Séjour introuvable." onRetry={() => void refetch()} />;
+    return <ErrorState message={t('planning.trip_not_found')} onRetry={() => void refetch()} />;
   }
 
   const { trip, days } = data;
@@ -140,31 +149,40 @@ export default function TripDetailScreen() {
         </ThemedView>
       )}
 
-      {days.map((day) => (
-        <ThemedView key={day.date} style={styles.daySection}>
-          <ThemedText type="smallBold" style={styles.dayHeading}>
-            {formatDayLabel(day.date, locale)}
-          </ThemedText>
-          {day.items.length === 0 ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {t('planning.empty_day')}
+      {days.map((day) => {
+        const conflicts = findTimeConflicts(day.items);
+        return (
+          <ThemedView key={day.date} style={styles.daySection}>
+            <ThemedText type="smallBold" style={styles.dayHeading}>
+              {formatDayLabel(day.date, locale)}
             </ThemedText>
-          ) : null}
-          {TRIP_SLOTS.map((slot) => (
-            <SlotBlock
-              key={slot}
-              tripId={id}
-              token={accessToken!}
-              date={day.date}
-              slot={slot}
-              items={day.items.filter((it) => it.slot === slot)}
-              onChanged={invalidate}
-              theme={theme}
-              t={t}
-            />
-          ))}
-        </ThemedView>
-      ))}
+            {day.items.length === 0 ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {t('planning.empty_day')}
+              </ThemedText>
+            ) : null}
+            {conflicts.size > 0 ? (
+              <ThemedText type="small" style={{ color: theme.destructive }}>
+                ⚠ {t('planning.time_conflict_day')}
+              </ThemedText>
+            ) : null}
+            {TRIP_SLOTS.map((slot) => (
+              <SlotBlock
+                key={slot}
+                tripId={id}
+                token={accessToken!}
+                date={day.date}
+                slot={slot}
+                items={day.items.filter((it) => it.slot === slot)}
+                conflicts={conflicts}
+                onChanged={invalidate}
+                theme={theme}
+                t={t}
+              />
+            ))}
+          </ThemedView>
+        );
+      })}
     </ScrollView>
   );
 }
@@ -175,6 +193,7 @@ function SlotBlock({
   date,
   slot,
   items,
+  conflicts,
   onChanged,
   theme,
   t,
@@ -184,11 +203,23 @@ function SlotBlock({
   date: string;
   slot: TripSlot;
   items: TripItem[];
+  conflicts: Set<string>;
   onChanged: () => void;
   theme: ReturnType<typeof useTheme>;
   t: Translate;
 }) {
   const [picking, setPicking] = useState(false);
+
+  async function reorderItem(from: number, to: number) {
+    const item = items[from];
+    if (!item) return;
+    try {
+      await tripsApi.updateItem(tripId, item.id, { position: to }, token);
+      onChanged();
+    } catch {
+      /* ignore */
+    }
+  }
 
   return (
     <ThemedView type="backgroundElement" style={styles.slotCard}>
@@ -203,20 +234,25 @@ function SlotBlock({
         </Pressable>
       </ThemedView>
 
-      {items.map((item, i) => (
-        <ItemRow
-          key={item.id}
-          tripId={tripId}
-          token={token}
-          item={item}
-          index={i}
-          isFirst={i === 0}
-          isLast={i === items.length - 1}
-          onChanged={onChanged}
-          theme={theme}
-          t={t}
-        />
-      ))}
+      <DraggableList
+        data={items}
+        keyExtractor={(item) => item.id}
+        onReorder={reorderItem}
+        renderItem={(item, i) => (
+          <ItemRow
+            tripId={tripId}
+            token={token}
+            item={item}
+            index={i}
+            isFirst={i === 0}
+            isLast={i === items.length - 1}
+            hasConflict={conflicts.has(item.id)}
+            onChanged={onChanged}
+            theme={theme}
+            t={t}
+          />
+        )}
+      />
 
       {picking ? (
         <PlacePicker
@@ -244,6 +280,7 @@ function ItemRow({
   index,
   isFirst,
   isLast,
+  hasConflict,
   onChanged,
   theme,
   t,
@@ -254,6 +291,7 @@ function ItemRow({
   index: number;
   isFirst: boolean;
   isLast: boolean;
+  hasConflict: boolean;
   onChanged: () => void;
   theme: ReturnType<typeof useTheme>;
   t: Translate;
@@ -306,6 +344,11 @@ function ItemRow({
           {item.place.name}
           {item.time ? `  ·  ${item.time}` : ''}
         </ThemedText>
+        {hasConflict ? (
+          <ThemedText type="small" style={{ color: theme.destructive }}>
+            ⚠ {t('planning.time_conflict')}
+          </ThemedText>
+        ) : null}
         {item.note ? (
           <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
             {item.note}

@@ -5,10 +5,12 @@ import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { favoritesApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 export function FavoriteButton({ placeId, style }: { placeId: string; style?: ViewStyle }) {
   const theme = useTheme();
   const { user, accessToken } = useAuth();
+  const { t } = useI18n();
   const queryClient = useQueryClient();
 
   const { data: favoriteIds } = useQuery({
@@ -45,7 +47,7 @@ export function FavoriteButton({ placeId, style }: { placeId: string; style?: Vi
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+      accessibilityLabel={isFavorite ? t('favorites.remove_a11y') : t('favorites.add_a11y')}
       disabled={mutation.isPending}
       onPress={(e) => {
         e.stopPropagation();

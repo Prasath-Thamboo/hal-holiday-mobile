@@ -5,6 +5,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/lib/i18n';
 import { dayLabel } from '@/lib/opening-hours';
 import type { OpeningHours, OpeningHoursException, TimeSlot, WeekDay } from '@/lib/types';
 import { WEEK_DAYS } from '@/lib/types';
@@ -37,6 +38,7 @@ interface Props {
 
 export function OpeningHoursEditor({ value, onChange }: Props) {
   const theme = useTheme();
+  const { t } = useI18n();
   const oh = value ?? {};
   const exceptions = oh.exceptions ?? [];
 
@@ -63,7 +65,7 @@ export function OpeningHoursEditor({ value, onChange }: Props) {
   return (
     <ThemedView style={styles.container}>
       <ThemedText type="small" themeColor="textSecondary">
-        Format : « 12:00-14:30, 19:00-22:30 ». Laisser vide = fermé.
+        {t('admin.oh_format')}
       </ThemedText>
 
       {WEEK_DAYS.map((day) => {
@@ -95,10 +97,10 @@ export function OpeningHoursEditor({ value, onChange }: Props) {
       })}
 
       <ThemedView style={styles.exceptionsBlock}>
-        <ThemedText type="smallBold">Fermetures / ouvertures exceptionnelles</ThemedText>
+        <ThemedText type="smallBold">{t('admin.oh_exceptions')}</ThemedText>
         {exceptions.length === 0 ? (
           <ThemedText type="small" themeColor="textSecondary">
-            Aucune (ex. jour férié, congés).
+            {t('admin.oh_no_exceptions')}
           </ThemedText>
         ) : null}
 
@@ -119,7 +121,7 @@ export function OpeningHoursEditor({ value, onChange }: Props) {
                   style={styles.dateInput}
                 />
                 <ThemedView style={styles.closedToggle}>
-                  <ThemedText type="small">Fermé</ThemedText>
+                  <ThemedText type="small">{t('admin.oh_closed')}</ThemedText>
                   <Switch
                     value={exc.closed}
                     onValueChange={(v) =>
@@ -142,7 +144,7 @@ export function OpeningHoursEditor({ value, onChange }: Props) {
                 onPress={() => setExceptions(exceptions.filter((_, j) => j !== i))}
                 hitSlop={8}>
                 <ThemedText type="small" themeColor="destructive">
-                  Retirer cette exception
+                  {t('admin.oh_remove_exception')}
                 </ThemedText>
               </Pressable>
             </ThemedView>
@@ -158,7 +160,7 @@ export function OpeningHoursEditor({ value, onChange }: Props) {
           }
           hitSlop={8}>
           <ThemedText type="small" themeColor="primary">
-            + Ajouter une exception
+            {t('admin.oh_add_exception')}
           </ThemedText>
         </Pressable>
       </ThemedView>

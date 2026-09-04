@@ -11,6 +11,7 @@ const config: ExpoConfig = {
   scheme: 'halholiday',
   userInterfaceStyle: 'automatic',
   ios: {
+    bundleIdentifier: 'com.halholiday.app',
     icon: './assets/expo.icon',
     supportsTablet: false,
     infoPlist: {
@@ -19,6 +20,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
+    package: 'com.halholiday.app',
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
       foregroundImage: './assets/images/android-icon-foreground.png',
@@ -34,6 +36,14 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    [
+      'expo-build-properties',
+      {
+        android: {
+          usesCleartextTraffic: true,
+        },
+      },
+    ],
     [
       'expo-splash-screen',
       {
@@ -58,6 +68,11 @@ const config: ExpoConfig = {
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
+  },
+  extra: {
+    eas: {
+      projectId: '3267fee2-880a-4d64-8522-cfd494484e88',
+    },
   },
 };
 
