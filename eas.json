@@ -7,29 +7,27 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "environment": "development",
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:3000",
-        "ANDROID_GOOGLE_MAPS_API_KEY": "AIzaSyBKT-Q1q8WiYWt6_bSiOCK5fRuPXCsAGLs"
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:3000"
       }
     },
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
       "android": {
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:3000",
-        "ANDROID_GOOGLE_MAPS_API_KEY": "AIzaSyBKT-Q1q8WiYWt6_bSiOCK5fRuPXCsAGLs"
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.11:3000"
       }
     },
     "production": {
       "autoIncrement": true,
-      "env": {
-        "ANDROID_GOOGLE_MAPS_API_KEY": "AIzaSyBKT-Q1q8WiYWt6_bSiOCK5fRuPXCsAGLs"
-      }
+      "environment": "production"
     }
   },
   "submit": {
